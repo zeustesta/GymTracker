@@ -1,8 +1,9 @@
 'use client';
 
 import { MantineProvider } from "@mantine/core";
+import { DatesProvider } from "@mantine/dates";
+import "dayjs/locale/es";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { ReactNode, useState } from "react";
 
 export default function Providers({ children }: { children: ReactNode }) {
@@ -14,8 +15,11 @@ export default function Providers({ children }: { children: ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MantineProvider>{children}</MantineProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
+      <MantineProvider>
+        <DatesProvider settings={{locale: 'es', firstDayOfWeek: 1}}>
+          {children}
+        </DatesProvider>
+      </MantineProvider>
     </QueryClientProvider>
   );
 }
