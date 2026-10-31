@@ -1,5 +1,7 @@
 import '@mantine/core/styles.css';
 import '@mantine/dates/styles.css';
+import '@mantine/notifications/styles.css';
+import 'mantine-datatable/styles.layer.css';
 import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 import { ReactNode } from "react";
 import Providers from "./providers";
