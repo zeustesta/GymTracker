@@ -1,6 +1,7 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { PlanSelect } from "@/components/Selects/PlanSelect";
 import { Routes } from "@/config/routes";
 import { formatFecha, formatMonto } from "@/lib/formato";
 import { queryKeys } from "@/lib/queryKeys";
@@ -27,6 +28,7 @@ function rangoCompleto(rango: Rango): Rango {
 
 export default function PagosPage() {
   const [q, setQ] = useState('');
+  const [planId, setPlanId] = useState<string | null>(null);
   const [fechaPago, setFechaPago] = useState<Rango>(SIN_RANGO);
   const [vence, setVence] = useState<Rango>(SIN_RANGO);
   const [page, setPage] = useState(1);
@@ -39,6 +41,7 @@ export default function PagosPage() {
     page,
     pageSize: PAGE_SIZE,
     q: qFiltro,
+    planId,
     fechaDesde,
     fechaHasta,
     venceDesde,
@@ -70,6 +73,17 @@ export default function PagosPage() {
               setPage(1);
             }}
             style={{ flex: 1, minWidth: 220 }}
+          />
+
+          <PlanSelect
+            label="Plan"
+            placeholder="Todos"
+            clearable
+            value={planId}
+            onChange={(value) => {
+              setPlanId(value);
+              setPage(1);
+            }}
           />
 
           <DatePickerInput

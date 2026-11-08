@@ -76,6 +76,11 @@ export default function AlumnoVer({ id }: { id: number }) {
           </Stack>
 
           <Stack gap={2}>
+            <Text size="sm" c="dimmed">Plan</Text>
+            <Text>{alumno.planNombre ?? '—'}</Text>
+          </Stack>
+
+          <Stack gap={2}>
             <Text size="sm" c="dimmed">Estado</Text>
             <div>
               <Badge color={alumno.activo ? 'green' : 'gray'}>

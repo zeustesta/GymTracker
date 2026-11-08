@@ -19,6 +19,7 @@ export interface PagosFiltro {
   pageSize: number
   /** Nombre, apellido o documento del alumno. */
   q?: string
+  planId?: string | null
   fechaDesde?: string | null
   fechaHasta?: string | null
   venceDesde?: string | null

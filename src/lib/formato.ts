@@ -25,6 +25,15 @@ export function parseFechaIso(valor: string): Date | null {
   return fechaToIso(fecha) === valor ? fecha : null;
 }
 
+/**
+ * Hoy en Argentina, como `Date` de una columna `@db.Date`. El servidor puede
+ * correr en UTC, donde a la noche ya es el dia siguiente.
+ */
+export function hoy(): Date {
+  const iso = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  return new Date(`${iso}T00:00:00.000Z`);
+}
+
 /** "YYYY-MM-DD" -> "DD/MM/YYYY". */
 export function formatFecha(iso: string): string {
   const [anio, mes, dia] = iso.split("-");

@@ -1,6 +1,7 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { PlanSelect } from "@/components/Selects/PlanSelect";
 import { Routes } from "@/config/routes";
 import { queryKeys } from "@/lib/queryKeys";
 import { AlumnoService } from "@/services/AlumnoService";
@@ -17,6 +18,7 @@ const PAGE_SIZE = 25;
 export default function AlumnosPage() {
   const [q, setQ] = useState('');
   const [activo, setActivo] = useState<boolean | null>(null);
+  const [planId, setPlanId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [qFiltro] = useDebouncedValue(q.trim(), 350);
 
@@ -25,6 +27,7 @@ export default function AlumnosPage() {
     pageSize: PAGE_SIZE,
     q: qFiltro,
     activo,
+    planId,
   };
 
   const query = useQuery({
@@ -57,6 +60,17 @@ export default function AlumnosPage() {
               setPage(1);
             }}
             style={{ flex: 1 }}
+          />
+
+          <PlanSelect
+            label="Plan"
+            placeholder="Todos"
+            clearable
+            value={planId}
+            onChange={(value) => {
+              setPlanId(value);
+              setPage(1);
+            }}
           />
 
           <Select
@@ -101,6 +115,7 @@ export default function AlumnosPage() {
             { accessor: 'nombre', title: 'Nombre' },
             { accessor: 'apellido', title: 'Apellido' },
             { accessor: 'nroDocumento', title: 'Documento' },
+            { accessor: 'planNombre', title: 'Plan', render: (alumno) => alumno.planNombre ?? '—' },
             { accessor: 'telefono', title: 'Teléfono' },
             { accessor: 'email', title: 'Email' },
             {

@@ -44,6 +44,9 @@ export async function GET(req: NextRequest) {
       };
     }
 
+    const planId = Number(searchParams.get('planId'));
+    if (Number.isInteger(planId) && planId > 0) where.planId = planId;
+
     const fechaPago = leerRango(searchParams, 'fechaDesde', 'fechaHasta', 'Fecha de pago');
     if (fechaPago) where.fechaPago = fechaPago;
 

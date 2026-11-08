@@ -1,6 +1,7 @@
 import { Prisma } from "@/generated/prisma/client";
-import { alumnoToDto, normalizarDocumento, parseAlumnoBody } from "@/lib/alumno";
-import { withHandler } from "@/lib/authz";
+import { alumnoRowInclude, alumnoToDto, normalizarDocumento, parseAlumnoBody } from "@/lib/alumno";
+import { ApiError, withHandler } from "@/lib/authz";
+import { hoy } from "@/lib/formato";
 import { pagedResponse, parsePageParams } from "@/lib/pagination";
 import { prisma } from "@/lib/prismaClient";
 import { DATO_EXISTENTE } from "@/lib/validationMessages";
@@ -17,6 +18,10 @@ export async function GET(req: NextRequest) {
 
     if (activoParam === 'true' || activoParam === 'false')
       where.activo = activoParam === 'true';
+
+    const planId = Number(searchParams.get('planId'));
+    if (Number.isInteger(planId) && planId > 0)
+      where.planes = { some: { planId, fechaHasta: null } };
 
     if (q) {
       const nroDocumento = normalizarDocumento(q);
@@ -36,7 +41,7 @@ export async function GET(req: NextRequest) {
     const pagination = parsePageParams(searchParams);
     if (pagination) {
       const [alumnos, total] = await Promise.all([
-        prisma.alumno.findMany({ where, orderBy, skip: pagination.skip, take: pagination.take }),
+        prisma.alumno.findMany({ where, include: alumnoRowInclude, orderBy, skip: pagination.skip, take: pagination.take }),
         prisma.alumno.count({ where })
       ]);
   
@@ -45,6 +50,7 @@ export async function GET(req: NextRequest) {
 
     const alumnos = await prisma.alumno.findMany({
       where,
+      include: alumnoRowInclude,
       orderBy
     })
 
@@ -65,7 +71,20 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const alumno = await prisma.alumno.create({ data: result.data });
+      const { planId, ...datos } = result.data;
+
+      if (planId !== null) {
+        const plan = await prisma.plan.findUnique({ where: { id: planId }, select: { activo: true } });
+        if (!plan?.activo) throw new ApiError(400, ["El plan elegido no existe o está inactivo."]);
+      }
+
+      const alumno = await prisma.alumno.create({
+        data: {
+          ...datos,
+          ...(planId !== null ? { planes: { create: { planId, fechaDesde: hoy() } } } : {})
+        },
+        include: alumnoRowInclude
+      });
 
       return NextResponse.json(
         alumnoToDto(alumno),
