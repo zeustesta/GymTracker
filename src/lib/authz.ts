@@ -1,5 +1,14 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
+import { auth } from "@/lib/auth";
+
+/**
+ * Autorizacion de los route handlers. Una sola empresa: cualquier usuario
+ * habilitado (logueado) ve y edita todos los datos, asi que alcanza con exigir
+ * sesion. Lo exclusivo del rol Administrador llama a `requireAdmin`.
+ * `src/proxy.ts` ya corta antes las requests sin sesion; esto es la segunda
+ * barrera, por si una ruta queda afuera del matcher del proxy.
+ */
 
 /**
  * Error de negocio con status HTTP. Se tira desde cualquier punto de un handler
@@ -23,6 +32,36 @@ export async function leerId(params: Promise<{ id: string }>, noExiste: string):
   return n;
 }
 
+export class AuthzError extends ApiError {
+  constructor(status: 401 | 403, messages: string[]) {
+    super(status, messages);
+    this.name = "AuthzError";
+  }
+}
+
+export interface RequestSession {
+  /** Id (UUID) del usuario logueado. */
+  userId: string;
+  email: string;
+  isAdmin: boolean;
+}
+
+/** Sesion de la request, o 401 si no hay usuario logueado. */
+export async function requireSession(): Promise<RequestSession> {
+  const session = await auth();
+  if (!session?.user?.id) throw new AuthzError(401, ["No autorizado."]);
+  return {
+    userId: session.user.id,
+    email: session.user.email ?? "",
+    isAdmin: session.user.isAdmin,
+  };
+}
+
+/** Para rutas exclusivas del rol Administrador: 403 si la sesion no lo tiene. */
+export function requireAdmin(session: RequestSession): void {
+  if (!session.isAdmin) throw new AuthzError(403, ["Acceso restringido a los administradores."]);
+}
+
 interface HandlerErrors {
   /** Mensaje 404 para P2025 (el registro no existe). */
   notFound?: string;
@@ -44,18 +83,18 @@ function isForeignKeyViolation(error: Prisma.PrismaClientKnownRequestError): boo
 }
 
 /**
- * Envuelve un route handler: ejecuta `fn` y convierte los errores conocidos
- * (ApiError y los de Prisma indicados en `errors`) en `{ Errors: [...] }` con
- * el status correcto. Cualquier otro error se relanza y Next responde 500.
- *
- * TODO(auth): cuando llegue Auth.js, exigir sesion aca antes de llamar a `fn`.
+ * Envuelve un route handler: exige sesion (401 si no hay), ejecuta `fn` con la
+ * sesion resuelta y convierte los errores conocidos (ApiError y los de Prisma
+ * indicados en `errors`) en `{ Errors: [...] }` con el status correcto.
+ * Cualquier otro error se relanza y Next responde 500.
  */
 export async function withHandler(
-  fn: () => Promise<NextResponse>,
+  fn: (session: RequestSession) => Promise<NextResponse>,
   errors: HandlerErrors = {},
 ): Promise<NextResponse> {
   try {
-    return await fn();
+    const session = await requireSession();
+    return await fn(session);
   } catch (error) {
     if (error instanceof ApiError) {
       return NextResponse.json({ Errors: error.messages }, { status: error.status });

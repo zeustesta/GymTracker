@@ -19,6 +19,11 @@ export const queryKeys = {
     list: (params: Record<string, unknown>) => ["pagos", "list", params] as const,
     byAlumno: (alumnoId: number) => ["pagos", "alumno", alumnoId] as const,
   },
+  usuarios: {
+    all: () => ["usuarios"] as const,
+    detail: (id: string) => ["usuarios", id] as const,
+    list: (params: Record<string, unknown>) => ["usuarios", "list", params] as const,
+  },
   vencimientos: {
     all: () => ["vencimientos"] as const,
   },

@@ -2,6 +2,7 @@
 // si una ruta cambia, se cambia en un solo lugar.
 export const Routes = {
   Home: "/",
+  Login: "/login",
 
   Alumnos: "/alumnos",
   AlumnosNuevo: "/alumnos/nuevo",
@@ -15,4 +16,9 @@ export const Routes = {
 
   Pagos: "/pagos",
   Vencimientos: "/vencimientos",
+
+  /** Solo rol Administrador (ver ADMIN_PATHS en src/proxy.ts). */
+  Usuarios: "/usuarios",
+  UsuariosNuevo: "/usuarios/nuevo",
+  UsuarioEditar: (id: string) => `/usuarios/${id}`,
 } as const;

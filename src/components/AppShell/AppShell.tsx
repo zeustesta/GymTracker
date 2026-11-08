@@ -1,8 +1,10 @@
 'use client';
 
-import { AppShell, AppShellHeader, AppShellMain, AppShellNavbar, Burger, Group, NavLink, Title } from "@mantine/core";
+import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, Divider, Group, NavLink, Text, Title, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconUsers } from "@tabler/icons-react";
+import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconUserShield, IconUsers } from "@tabler/icons-react";
+import { signOut, useSession } from "next-auth/react";
+import { Routes } from "@/config/routes";
 import { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,6 +20,12 @@ const links = [
 export default function AppShellLayout({ children } : { children: ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure();
   const pathname = usePathname();
+  const { data: session } = useSession();
+
+  // El login no lleva header ni navbar.
+  if (pathname === Routes.Login) return <>{children}</>;
+
+  const nombreUsuario = session?.user?.name || session?.user?.email || "Usuario";
 
   return (
     <AppShell 
@@ -33,17 +41,51 @@ export default function AppShellLayout({ children } : { children: ReactNode }) {
       </AppShellHeader>
 
       <AppShellNavbar p="sm">
-        {links.map(({href, label, icon: Icon}) => (
-          <NavLink
-            key={href}
-            component={Link}
-            href={href}
-            label={label}
-            leftSection={<Icon />}
-            active={href === '/' ? pathname === '/' : pathname.startsWith(href)}
-            onClick={close}
-          />
-        ))}
+        <AppShellSection grow>
+          {links.map(({href, label, icon: Icon}) => (
+            <NavLink
+              key={href}
+              component={Link}
+              href={href}
+              label={label}
+              leftSection={<Icon />}
+              active={href === '/' ? pathname === '/' : pathname.startsWith(href)}
+              onClick={close}
+            />
+          ))}
+          {session?.user?.isAdmin && (
+            <NavLink
+              component={Link}
+              href={Routes.Usuarios}
+              label="Usuarios"
+              leftSection={<IconUserShield />}
+              active={pathname.startsWith(Routes.Usuarios)}
+              onClick={close}
+            />
+          )}
+        </AppShellSection>
+
+        <AppShellSection>
+          <Divider mb="xs" />
+          <Group gap="sm" wrap="nowrap">
+            <Avatar radius="xl" size={26} src={session?.user?.image ?? null}>
+              {nombreUsuario.trim()[0]?.toUpperCase()}
+            </Avatar>
+            <Text size="sm" fw={600} truncate style={{ flex: 1, minWidth: 0 }}>
+              {nombreUsuario}
+            </Text>
+            <Tooltip label="Cerrar sesión" withArrow>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label="Cerrar sesión"
+                onClick={() => signOut({ redirectTo: Routes.Login })}
+              >
+                <IconLogout size={16} />
+              </ActionIcon>
+            </Tooltip>
+          </Group>
+        </AppShellSection>
       </AppShellNavbar>
 
       <AppShellMain>{children}</AppShellMain>
