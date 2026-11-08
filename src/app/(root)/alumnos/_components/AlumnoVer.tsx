@@ -22,7 +22,7 @@ export default function AlumnoVer({ id }: { id: number }) {
         : "No se pudo cargar el alumno"
       : query.error
         ? "No se pudo cargar el alumno" 
-        : "undefined";
+        : undefined;
 
     return (
       <BaseLayout
@@ -87,4 +87,4 @@ export default function AlumnoVer({ id }: { id: number }) {
       </Card>
     </BaseLayout>
   )
-}
+}
