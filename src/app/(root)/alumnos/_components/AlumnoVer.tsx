@@ -1,13 +1,11 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
-import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { queryKeys } from "@/lib/queryKeys";
 import { AlumnoService } from "@/services/AlumnoService";
-import { Badge, Button, Card, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Badge, Card, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
 
 export default function AlumnoVer({ id }: { id: number }) {
   const query = useQuery({
@@ -39,14 +37,6 @@ export default function AlumnoVer({ id }: { id: number }) {
     <BaseLayout 
       title={`Alumno: ${alumno.apellido}, ${alumno.nombre}`}
       loading={query.isLoading}
-      buttons={
-        <Button 
-          component={Link}
-          href={Routes.AlumnoEditar(alumno.id)}
-        >
-          Editar
-        </Button>
-      }
     >
       <Card withBorder>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>

@@ -10,7 +10,9 @@ import { queryKeys } from "@/lib/queryKeys";
 import { REQUERIDO } from "@/lib/validationMessages";
 import { UsuarioService } from "@/services/UsuarioService";
 import { ROLES_USUARIO, type RolUsuario, type UsuarioRowDTO } from "@/types/Usuario";
-import { Button, Grid, GridCol, Select, Switch, TextInput } from "@mantine/core";
+import { LabelConAyuda } from "@/components/Forms/LabelConAyuda";
+import { SwitchActivo } from "@/components/Forms/SwitchActivo";
+import { Button, Grid, GridCol, Select, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconDeviceFloppy, IconUserShield, IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -110,9 +112,8 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
       <Grid>
         <GridCol span={{ base: 12, sm: 6 }}>
           <TextInput
-            label="Email"
+            label={<LabelConAyuda label="Email" ayuda={esEdicion ? "No se puede modificar: es el de su cuenta de Google" : "El de su cuenta de Google"} />}
             placeholder="profesor@gmail.com"
-            description={esEdicion ? "No se puede modificar: es el de su cuenta de Google" : "El de su cuenta de Google"}
             type="email"
             withAsterisk={!esEdicion}
             disabled={esEdicion}
@@ -125,8 +126,7 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
         </GridCol>
         <GridCol span={{ base: 12, sm: 6 }}>
           <Select
-            label="Rol"
-            description={esPropio ? "No podés cambiar tu propio rol" : "El Administrador además gestiona los usuarios"}
+            label={<LabelConAyuda label="Rol" ayuda={esPropio ? "No podés cambiar tu propio rol" : "El Administrador además gestiona los usuarios"} />}
             data={ROLES_USUARIO}
             allowDeselect={false}
             withAsterisk
@@ -135,10 +135,8 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
           />
         </GridCol>
         <GridCol span={{ base: 12, sm: 6 }}>
-          <Switch
-            mt="lg"
-            label="Activo"
-            description={esPropio ? "No podés desactivar tu propio usuario" : "Inactivo: no puede entrar y se cierra su sesión"}
+          <SwitchActivo
+            ayuda={esPropio ? "No podés desactivar tu propio usuario" : "Inactivo: no puede entrar y se cierra su sesión"}
             disabled={esPropio}
             {...form.getInputProps('activo', { type: 'checkbox' })}
           />

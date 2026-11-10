@@ -48,8 +48,8 @@ export async function GET() {
     items.sort((a, b) =>
       ORDEN_ESTADO[a.estado] - ORDEN_ESTADO[b.estado]
       || (a.dias ?? 0) - (b.dias ?? 0)
-      || a.apellido.localeCompare(b.apellido, 'es')
-      || a.nombre.localeCompare(b.nombre, 'es')
+      || a.apellido.toLowerCase().localeCompare(b.apellido.toLowerCase(), 'es')
+      || a.nombre.toLowerCase().localeCompare(b.nombre.toLowerCase(), 'es')
     );
 
     return NextResponse.json(items);

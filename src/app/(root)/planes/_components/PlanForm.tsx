@@ -10,7 +10,9 @@ import { queryKeys } from "@/lib/queryKeys";
 import { FORMATO_INVALIDO, REQUERIDO } from "@/lib/validationMessages";
 import { PlanService } from "@/services/PlanService";
 import type { PlanRequestDTO, PlanRowDTO } from "@/types/Plan";
-import { Button, Grid, GridCol, NumberInput, Switch, TextInput } from "@mantine/core";
+import { LabelConAyuda } from "@/components/Forms/LabelConAyuda";
+import { SwitchActivo } from "@/components/Forms/SwitchActivo";
+import { Button, Grid, GridCol, NumberInput, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconDeviceFloppy, IconListDetails, IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -110,8 +112,7 @@ function PlanFormEditor({ id, initial }: { id?: number; initial: FormValues }) {
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
           <NumberInput
-            label="Precio"
-            description={esEdicion ? "Si cambia, rige desde hoy. Los pagos ya registrados no se tocan" : undefined}
+            label={<LabelConAyuda label="Precio" ayuda={esEdicion ? "Si cambia, rige desde hoy. Los pagos ya registrados no se tocan" : undefined} />}
             withAsterisk
             prefix="$ "
             min={0}
@@ -123,10 +124,8 @@ function PlanFormEditor({ id, initial }: { id?: number; initial: FormValues }) {
           />
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
-          <Switch
-            mt="lg"
-            label="Activo"
-            description="Inactivo: no se puede asignar a más alumnos"
+          <SwitchActivo
+            ayuda="Inactivo: no se puede asignar a más alumnos"
             {...form.getInputProps('activo', { type: 'checkbox' })}
           />
         </GridCol>

@@ -7,7 +7,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { AlumnoService } from "@/services/AlumnoService";
 import { ActionIcon, Badge, Button, Group, Select, TextInput, Tooltip } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconEye, IconPlus, IconSearch, IconUsers } from "@tabler/icons-react";
+import { IconEye, IconPencil, IconPlus, IconSearch, IconUsers } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
@@ -102,18 +102,30 @@ export default function AlumnosPage() {
           columns={[
             { accessor: 'acciones',
               title: '',
-              width: 60,
+              width: 90,
               render: (alumno) => (
-                <Tooltip label="Ver alumno">
-                  <ActionIcon
-                    component={Link}
-                    href={Routes.AlumnoVer(alumno.id)}
-                    variant="subtle"
-                    color="gray"
-                  >
-                    <IconEye size={16} />
-                  </ActionIcon>
-                </Tooltip>
+                <Group gap={4} wrap="nowrap">
+                  <Tooltip label="Ver alumno">
+                    <ActionIcon
+                      component={Link}
+                      href={Routes.AlumnoVer(alumno.id)}
+                      variant="subtle"
+                      color="gray"
+                    >
+                      <IconEye size={16} />
+                    </ActionIcon>
+                  </Tooltip>
+                  <Tooltip label="Modificar alumno">
+                    <ActionIcon
+                      component={Link}
+                      href={Routes.AlumnoEditar(alumno.id)}
+                      variant="subtle"
+                      color="gray"
+                    >
+                      <IconPencil size={16} />
+                    </ActionIcon>
+                  </Tooltip>
+                </Group>
               ),
             },
             {

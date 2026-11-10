@@ -11,7 +11,8 @@ import { queryKeys } from "@/lib/queryKeys";
 import { REQUERIDO } from "@/lib/validationMessages";
 import { AlumnoService } from "@/services/AlumnoService";
 import type { AlumnoRequestDTO, AlumnoRowDTO } from "@/types/Alumno";
-import { Button, Grid, GridCol, Switch, TextInput } from "@mantine/core";
+import { SwitchActivo } from "@/components/Forms/SwitchActivo";
+import { Button, Grid, GridCol, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconDeviceFloppy, IconUsers, IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -162,7 +163,7 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
           />
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
-          <Switch label="Activo" {...form.getInputProps('activo', { type: 'checkbox' })} />
+          <SwitchActivo {...form.getInputProps('activo', { type: 'checkbox' })} />
         </GridCol>
       </Grid>
     </ABMLayout>
