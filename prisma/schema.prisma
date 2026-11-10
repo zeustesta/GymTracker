@@ -73,11 +73,20 @@ model Pago {
   fechaPago    DateTime @map("fecha_pago") @db.Date
   periodoDesde DateTime @map("periodo_desde") @db.Date
   periodoHasta DateTime @map("periodo_hasta") @db.Date
+  /// EFECTIVO, TRANSFERENCIA o TARJETA (ver MEDIOS_PAGO en src/types/Pago.ts).
   medio        String?
   createdOn    DateTime @default(now()) @map("created_on") @db.Timestamptz
+  updatedOn    DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
 
-  alumno Alumno @relation(fields: [alumnoId], references: [id])
-  plan   Plan   @relation(fields: [planId], references: [id])
+  /// Anulacion logica: el pago no se borra. Vencimientos e ingresos ignoran los anulados.
+  anulado         Boolean   @default(false)
+  anuladoEn       DateTime? @map("anulado_en") @db.Timestamptz
+  anuladoPorId    String?   @map("anulado_por_id") @db.Uuid
+  motivoAnulacion String?   @map("motivo_anulacion")
+
+  alumno     Alumno @relation(fields: [alumnoId], references: [id])
+  plan       Plan   @relation(fields: [planId], references: [id])
+  anuladoPor User?  @relation(fields: [anuladoPorId], references: [id])
 
   @@index([alumnoId, periodoHasta])
   @@map("pagos")
@@ -110,6 +119,8 @@ model User {
 
   accounts Account[]
   sessions Session[]
+  /// Pagos que anulo este usuario.
+  pagosAnulados Pago[]
 
   @@map("users")
 }

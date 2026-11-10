@@ -12,7 +12,8 @@ export async function GET() {
     const hasta = new Date(Date.UTC(fechaHoy.getUTCFullYear(), fechaHoy.getUTCMonth() + 1, 1));
 
     const resultado = await prisma.pago.aggregate({
-      where: { fechaPago: { gte: desde, lt: hasta } },
+      // Los anulados no suman: al anular, el monto deja de contar en los ingresos.
+      where: { fechaPago: { gte: desde, lt: hasta }, anulado: false },
       _sum: { monto: true },
       _count: true,
     });

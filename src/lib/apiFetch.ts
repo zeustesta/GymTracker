@@ -1,3 +1,5 @@
+import { Routes } from "@/config/routes";
+
 export class HttpError extends Error {
   constructor(
     message: string,
@@ -8,8 +10,29 @@ export class HttpError extends Error {
   }
 }
 
+let redirigiendoAlLogin = false;
+
+/**
+ * 401: la sesion vencio o se corto (usuario desactivado) con la pantalla abierta.
+ * Manda al login con `next` para volver a la misma pantalla. Una sola vez aunque
+ * fallen varias queries juntas. Recarga completa (no router) para salir del estado actual.
+ */
+function irAlLogin() {
+  if (typeof window === "undefined" || redirigiendoAlLogin) return;
+  const { pathname, search } = window.location;
+  if (pathname === Routes.Login) return;
+
+  redirigiendoAlLogin = true;
+  const destino = new URL(Routes.Login, window.location.origin);
+  destino.searchParams.set("error", "SesionVencida");
+  destino.searchParams.set("next", `${pathname}${search}`);
+  window.location.assign(destino.href);
+}
+
 async function handle<T>(res: Response): Promise<T> {
   if (res.status === 204) return undefined as T;
+  // El 403 (falta de permisos) sigue mostrando el error normal.
+  if (res.status === 401) irAlLogin();
 
   const text = await res.text();
   let body = null;

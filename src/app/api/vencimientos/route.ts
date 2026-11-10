@@ -19,7 +19,9 @@ export async function GET() {
       where: { activo: true },
       include: {
         ...alumnoRowInclude,
+        // Los anulados no cuentan: al anular, el alumno vuelve al estado de su pago anterior.
         pagos: {
+          where: { anulado: false },
           orderBy: [{ periodoHasta: 'desc' }, { id: 'desc' }],
           take: 1,
           select: { fechaPago: true, periodoHasta: true },

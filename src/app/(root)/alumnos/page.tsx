@@ -7,7 +7,9 @@ import { queryKeys } from "@/lib/queryKeys";
 import { AlumnoService } from "@/services/AlumnoService";
 import { ActionIcon, Badge, Button, Group, Select, TextInput, Tooltip } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconEye, IconPencil, IconPlus, IconSearch, IconUsers } from "@tabler/icons-react";
+import { IconCashPlus, IconEye, IconPencil, IconPlus, IconSearch, IconUsers } from "@tabler/icons-react";
+import { puedeGestionarPagos } from "@/lib/permisos";
+import { useSession } from "next-auth/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
@@ -18,6 +20,8 @@ import { useState } from "react";
 const PAGE_SIZE = 25;
 
 export default function AlumnosPage() {
+  const { data: session } = useSession();
+  const gestionaPagos = puedeGestionarPagos(session?.user?.rol);
   const [q, setQ] = useState('');
   const [activo, setActivo] = useState<boolean | null>(true);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -102,7 +106,7 @@ export default function AlumnosPage() {
           columns={[
             { accessor: 'acciones',
               title: '',
-              width: 90,
+              width: 120,
               render: (alumno) => (
                 <Group gap={4} wrap="nowrap">
                   <Tooltip label="Ver alumno">
@@ -125,6 +129,13 @@ export default function AlumnosPage() {
                       <IconPencil size={16} />
                     </ActionIcon>
                   </Tooltip>
+                  {gestionaPagos && alumno.activo ? (
+                    <Tooltip label="Registrar pago">
+                      <ActionIcon component={Link} href={Routes.PagosNuevo(alumno.id)} variant="subtle" color="gray">
+                        <IconCashPlus size={16} />
+                      </ActionIcon>
+                    </Tooltip>
+                  ) : null}
                 </Group>
               ),
             },

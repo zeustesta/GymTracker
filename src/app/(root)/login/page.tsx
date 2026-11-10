@@ -10,6 +10,7 @@ function mensajeError(error: string | null, email: string | null): string | null
   if (!error) return null;
   if (error === "AccessDenied" && email) return `El mail "${email}" no está habilitado para ingresar.`;
   if (error === "Inactivo" && email) return `El usuario "${email}" está desactivado. Pedile a un administrador que lo habilite.`;
+  if (error === "SesionVencida") return "Tu sesión venció o fue cerrada. Volvé a ingresar.";
   return "No se pudo iniciar sesión. Intentá nuevamente.";
 }
 
