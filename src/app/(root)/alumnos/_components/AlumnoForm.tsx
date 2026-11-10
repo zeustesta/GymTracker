@@ -2,6 +2,7 @@
 
 import { ABMLayout } from "@/components/Layouts/ABMLayout";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { PlanSelect } from "@/components/Selects/PlanSelect";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { notifyError, notifySuccess } from "@/lib/notify";
@@ -23,6 +24,8 @@ interface FormValues {
   telefono: string;
   email: string;
   activo: boolean;
+  /** Id del plan como texto (es lo que maneja el combo). */
+  planId: string | null;
 }
 
 const INITIAL: FormValues = {
@@ -32,6 +35,7 @@ const INITIAL: FormValues = {
   telefono: '',
   email: '',
   activo: true,
+  planId: null,
 };
 
 /** Alumno de la API -> valores del form (los null pasan a '' para los inputs). */
@@ -43,6 +47,7 @@ function aFormValues(alumno: AlumnoRowDTO): FormValues {
     telefono: alumno.telefono ?? '',
     email: alumno.email ?? '',
     activo: alumno.activo,
+    planId: alumno.planId === null ? null : String(alumno.planId),
   };
 }
 
@@ -55,6 +60,7 @@ function aRequest(values: FormValues): AlumnoRequestDTO {
     telefono: values.telefono.trim() || null,
     email: values.email.trim() || null,
     activo: values.activo,
+    planId: values.planId === null ? null : Number(values.planId),
   };
 }
 
@@ -145,6 +151,15 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
           <TextInput label="Email" type="email" {...form.getInputProps('email')} />
+        </GridCol>
+        <GridCol span={{ base: 12, sm: 4 }}>
+          <PlanSelect
+            label="Plan"
+            placeholder="Sin plan"
+            clearable
+            asignando={{ planActualId: initial.planId }}
+            {...form.getInputProps('planId')}
+          />
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
           <Switch label="Activo" {...form.getInputProps('activo', { type: 'checkbox' })} />

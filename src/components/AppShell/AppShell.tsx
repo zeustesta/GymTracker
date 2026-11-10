@@ -1,21 +1,45 @@
 'use client';
 
-import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, Divider, Group, NavLink, Text, Title, Tooltip } from "@mantine/core";
+import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconUserShield, IconUsers } from "@tabler/icons-react";
+import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
+import dayjs from "dayjs";
+import "dayjs/locale/es";
 import { signOut, useSession } from "next-auth/react";
 import { Routes } from "@/config/routes";
 import { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import classes from "./AppShell.module.css";
 
-const links = [
-  { href: '/', label: 'Inicio', icon: IconHome },
-  { href: '/alumnos', label: 'Alumnos', icon: IconUsers },
-  { href: '/planes', label: 'Planes', icon: IconListDetails },
-  { href: '/pagos', label: 'Pagos', icon: IconCash },
-  { href: '/vencimientos', label: 'Vencimientos', icon: IconCalendarDue }
+interface NavItem {
+  href: string;
+  label: string;
+  icon: Icon;
+}
+
+const gestion: NavItem[] = [
+  { href: Routes.Home, label: 'Inicio', icon: IconHome },
+  { href: Routes.Alumnos, label: 'Alumnos', icon: IconUsers },
+  { href: Routes.Pagos, label: 'Pagos', icon: IconCash },
+  { href: Routes.Vencimientos, label: 'Vencimientos', icon: IconCalendarDue },
+  { href: Routes.Planes, label: 'Planes', icon: IconListDetails },
 ];
+
+const administracion: NavItem[] = [
+  { href: Routes.Usuarios, label: 'Usuarios', icon: IconUserShield },
+];
+
+function iniciales(nombre: string): string {
+  const partes = nombre.split(/[\s@.]+/).filter(Boolean);
+  return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? '')).toUpperCase() || '?';
+}
+
+/** "Martes 10 de noviembre". */
+function fechaHoy(): string {
+  const texto = dayjs().locale('es').format('dddd D [de] MMMM');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
 
 export default function AppShellLayout({ children } : { children: ReactNode }) {
   const [opened, { toggle, close }] = useDisclosure();
@@ -26,69 +50,93 @@ export default function AppShellLayout({ children } : { children: ReactNode }) {
   if (pathname === Routes.Login) return <>{children}</>;
 
   const nombreUsuario = session?.user?.name || session?.user?.email || "Usuario";
+  const rolUsuario = session?.user?.isAdmin ? "Administrador" : "Profesor";
+
+  const isActive = (href: string) =>
+    href === Routes.Home ? pathname === Routes.Home : pathname === href || pathname.startsWith(`${href}/`);
+
+  const renderSeccion = (titulo: string, items: NavItem[]) => (
+    <div className={classes.section}>
+      <Text className={classes.sectionLabel}>{titulo}</Text>
+      {items.map(({ href, label, icon: ItemIcon }) => (
+        <Link
+          key={href}
+          href={href}
+          className={classes.link}
+          data-active={isActive(href) || undefined}
+          onClick={close}
+        >
+          <ItemIcon size={19} stroke={1.8} />
+          {label}
+        </Link>
+      ))}
+    </div>
+  );
 
   return (
-    <AppShell 
-      header={{ height: 60 }} 
-      navbar={{ width:240, breakpoint: 'sm', collapsed: {mobile: !opened} }}
-      padding="md"
+    <AppShell
+      layout="alt"
+      header={{ height: 72 }}
+      navbar={{ width: 256, breakpoint: 'sm', collapsed: { mobile: !opened } }}
+      padding={{ base: 'md', sm: 'xl' }}
     >
-      <AppShellHeader>
-        <Group h="100%" px="md">
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" />
-          <Title order={3}>Gym Tracker</Title>
-        </Group>
-      </AppShellHeader>
-
-      <AppShellNavbar p="sm">
-        <AppShellSection grow>
-          {links.map(({href, label, icon: Icon}) => (
-            <NavLink
-              key={href}
-              component={Link}
-              href={href}
-              label={label}
-              leftSection={<Icon />}
-              active={href === '/' ? pathname === '/' : pathname.startsWith(href)}
-              onClick={close}
-            />
-          ))}
-          {session?.user?.isAdmin && (
-            <NavLink
-              component={Link}
-              href={Routes.Usuarios}
-              label="Usuarios"
-              leftSection={<IconUserShield />}
-              active={pathname.startsWith(Routes.Usuarios)}
-              onClick={close}
-            />
-          )}
-        </AppShellSection>
-
-        <AppShellSection>
-          <Divider mb="xs" />
+      <AppShellHeader className={classes.header}>
+        <Group h="100%" px={{ base: 'md', sm: 'xl' }} justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            <Avatar radius="xl" size={26} src={session?.user?.image ?? null}>
-              {nombreUsuario.trim()[0]?.toUpperCase()}
-            </Avatar>
-            <Text size="sm" fw={600} truncate style={{ flex: 1, minWidth: 0 }}>
-              {nombreUsuario}
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Abrir menú" />
+            <Text className={classes.fecha} visibleFrom="xs" suppressHydrationWarning>
+              {fechaHoy()}
             </Text>
+          </Group>
+
+          <Group gap="sm" wrap="nowrap">
+            <Group gap="sm" wrap="nowrap">
+              <Avatar size={36} src={session?.user?.image ?? null} classNames={{ placeholder: classes.userAvatar }}>
+                {iniciales(nombreUsuario)}
+              </Avatar>
+              <div style={{ minWidth: 0 }}>
+                <Text size="sm" fw={700} c="gray.8" truncate maw={180} visibleFrom="sm">{nombreUsuario}</Text>
+                <Text size="xs" c="gray.4" visibleFrom="sm">{rolUsuario}</Text>
+              </div>
+            </Group>
+            <Divider orientation="vertical" my={18} />
             <Tooltip label="Cerrar sesión" withArrow>
               <ActionIcon
                 variant="subtle"
                 color="gray"
+                size="lg"
+                radius="xl"
                 aria-label="Cerrar sesión"
                 onClick={() => signOut({ redirectTo: Routes.Login })}
               >
-                <IconLogout size={16} />
+                <IconLogout size={18} />
               </ActionIcon>
             </Tooltip>
           </Group>
+        </Group>
+      </AppShellHeader>
+
+      <AppShellNavbar className={classes.navbar}>
+        <AppShellSection className={classes.brand}>
+          <Group gap="sm" wrap="nowrap">
+            <div className={classes.logo}>GT</div>
+            <div>
+              <div className={classes.brandName}>Gym Tracker</div>
+              <div className={classes.brandSubtitle}>Panel de gestión</div>
+            </div>
+          </Group>
+          <CloseButton hiddenFrom="sm" onClick={close} aria-label="Cerrar menú" className={classes.closeButton} variant="transparent" />
+        </AppShellSection>
+
+        <AppShellSection grow component={ScrollArea} className={classes.nav}>
+          {renderSeccion('Gestión', gestion)}
+          {session?.user?.isAdmin && renderSeccion('Administración', administracion)}
         </AppShellSection>
       </AppShellNavbar>
 
-      <AppShellMain>{children}</AppShellMain>
+      <AppShellMain className={classes.main}>
+        <div className={classes.content}>{children}</div>
+      </AppShellMain>
     </AppShell>
   );
 }

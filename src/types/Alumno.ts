@@ -6,6 +6,9 @@ export interface AlumnoRowDTO {
   telefono: string | null
   email: string | null
   activo: boolean
+  /** Plan actual del alumno. `null` si no tiene ninguno asignado. */
+  planId: number | null
+  planNombre: string | null
 }
 
 export interface AlumnoRequestDTO {
@@ -15,4 +18,5 @@ export interface AlumnoRequestDTO {
   telefono: string | null
   email: string | null
   activo: boolean
+  planId: number | null
 }
