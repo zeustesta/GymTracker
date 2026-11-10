@@ -1,5 +1,5 @@
 import type { AlumnoRequestDTO, AlumnoRowDTO } from "@/types/Alumno";
-import type { Alumno } from "@/generated/prisma/client";
+import type { Prisma } from "@/generated/prisma/client";
 import { FORMATO_INVALIDO, REQUERIDO } from "./validationMessages";
 
 type ParseAlumnoResult = | { data: AlumnoRequestDTO } | { errors: string[] }
@@ -37,6 +37,11 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
     errors.push(`Email: ${FORMATO_INVALIDO}`);
   }
 
+  const planId = body.planId ?? null;
+  if (planId !== null && (typeof planId !== "number" || !Number.isInteger(planId) || planId <= 0)) {
+    errors.push(`Plan: ${FORMATO_INVALIDO}`);
+  }
+
   if (errors.length > 0) {
     return { errors };
   }
@@ -48,12 +53,27 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
     telefono,
     email,
     activo: typeof body.activo === "boolean" ? body.activo : true,
+    planId: planId as number | null,
   };
 
   return { data };
 }
 
-export function alumnoToDto(row: Alumno): AlumnoRowDTO {
+/** El plan actual es la asignacion abierta (sin `fechaHasta`). */
+export const alumnoRowInclude = {
+  planes: {
+    where: { fechaHasta: null },
+    orderBy: { fechaDesde: "desc" },
+    take: 1,
+    include: { plan: { select: { nombre: true } } },
+  },
+} satisfies Prisma.AlumnoInclude;
+
+type AlumnoRow = Prisma.AlumnoGetPayload<{ include: typeof alumnoRowInclude }>;
+
+export function alumnoToDto(row: AlumnoRow): AlumnoRowDTO {
+  const asignacion = row.planes[0];
+
   return {
     id: row.id,
     nombre: row.nombre,
@@ -61,6 +81,8 @@ export function alumnoToDto(row: Alumno): AlumnoRowDTO {
     nroDocumento: row.nroDocumento,
     telefono: row.telefono,
     email: row.email,
-    activo: row.activo
+    activo: row.activo,
+    planId: asignacion?.planId ?? null,
+    planNombre: asignacion?.plan.nombre ?? null,
   };
 }

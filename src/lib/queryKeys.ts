@@ -18,6 +18,8 @@ export const queryKeys = {
     all: () => ["pagos"] as const,
     list: (params: Record<string, unknown>) => ["pagos", "list", params] as const,
     byAlumno: (alumnoId: number) => ["pagos", "alumno", alumnoId] as const,
+    /** Totales del mes en curso (tarjeta del inicio). */
+    resumenMes: () => ["pagos", "resumen-mes"] as const,
   },
   usuarios: {
     all: () => ["usuarios"] as const,

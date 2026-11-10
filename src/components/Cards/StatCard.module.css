@@ -1,0 +1,14 @@
+.card {
+  height: 100%;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.card[data-clickable]:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.card[data-active] {
+  border-color: var(--stat-color);
+  box-shadow: 0 0 0 1px var(--stat-color);
+}

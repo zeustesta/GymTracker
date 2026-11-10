@@ -1,4 +1,4 @@
-import { Card, Group, LoadingOverlay, Stack, Title } from "@mantine/core";
+import { Group, LoadingOverlay, Stack, Text, ThemeIcon, Title } from "@mantine/core";
 import { ElementType, ReactNode } from "react";
 import { ButtonVolver } from "../Buttons/ButtonVolver";
 import { ErrorList } from "./ErrorList";
@@ -6,28 +6,46 @@ import { ErrorList } from "./ErrorList";
 interface BaseLayoutProps {
   children?: ReactNode;
   icon?: ElementType;
+  /** Texto chico en azul arriba del titulo (ej. "Gestión"). */
+  eyebrow?: string;
   title: string;
+  description?: string;
   buttons?: ReactNode;
+  /** Boton para volver a la pagina anterior. En los listados no hace falta. */
+  withBack?: boolean;
   error?: string;
   loading?: boolean;
 }
 
-export function BaseLayout({ children, icon: Icon, title, buttons, error, loading}: BaseLayoutProps) {
+export function BaseLayout({ children, icon: Icon, eyebrow, title, description, buttons, withBack = true, error, loading }: BaseLayoutProps) {
   return (
-    <Stack>
-      {loading ? <LoadingOverlay visible={true} /> : null}
-      <Card withBorder>
-        <Group justify="space-between">
-          <Group wrap="nowrap" style={{ flex: "1 1 0", minWidth: 200 }}>
-            {Icon != null ? <Icon size={25} style={{ flexShrink: 0 }} /> : null}
-            <Title order={3}>{title}</Title>
-          </Group>
-          <Group>
-            <ButtonVolver />
-            {buttons ? <>{buttons}</> : null}
-          </Group>
+    <Stack gap="lg" pos="relative">
+      <LoadingOverlay visible={!!loading} overlayProps={{ blur: 1 }} />
+
+      <Group justify="space-between" align="flex-end" gap="md">
+        <Group gap="md" wrap="nowrap" style={{ flex: "1 1 0", minWidth: 220 }}>
+          {Icon != null ? (
+            <ThemeIcon size={48} radius="md" variant="light" visibleFrom="xs">
+              <Icon size={24} stroke={1.8} />
+            </ThemeIcon>
+          ) : null}
+          <div style={{ minWidth: 0 }}>
+            {eyebrow ? <Text size="sm" fw={600} c="blue.6">{eyebrow}</Text> : null}
+            <Title order={1} fz={{ base: 24, sm: 30 }} lh={1.2} c="gray.9" style={{ letterSpacing: '-0.02em' }}>
+              {title}
+            </Title>
+            {description ? <Text size="sm" c="gray.5" mt={6}>{description}</Text> : null}
+          </div>
         </Group>
-      </Card>
+
+        {withBack || buttons ? (
+          <Group gap="sm">
+            {withBack ? <ButtonVolver /> : null}
+            {buttons}
+          </Group>
+        ) : null}
+      </Group>
+
       <ErrorList error={error} />
       {children}
     </Stack>
