@@ -14,6 +14,15 @@ export interface PagoRowDTO {
   medio: string | null
 }
 
+/** Totales de los pagos registrados en el mes en curso (hora de Argentina). */
+export interface PagosResumenMesDTO {
+  /** "YYYY-MM" del mes en curso. */
+  mes: string
+  /** Suma de los montos cobrados en el mes. */
+  ingresos: number
+  cantidad: number
+}
+
 export interface PagosFiltro {
   page: number
   pageSize: number

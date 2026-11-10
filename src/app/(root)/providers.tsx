@@ -9,13 +9,14 @@ import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { ReactNode, useState } from "react";
 import { crearQueryClient } from "@/lib/queryCache";
+import { theme } from "@/theme";
 
 export default function Providers({ children, session }: { children: ReactNode; session: Session | null }) {
   const [queryClient] = useState(crearQueryClient);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <MantineProvider>
+      <MantineProvider theme={theme}>
         <DatesProvider settings={{locale: 'es', firstDayOfWeek: 1}}>
           <SessionProvider session={session}>{children}</SessionProvider>
         </DatesProvider>

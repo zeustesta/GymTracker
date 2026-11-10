@@ -43,3 +43,8 @@ export function formatFecha(iso: string): string {
 export function formatMonto(monto: number): string {
   return FORMATO_ARS.format(monto);
 }
+
+/** Iniciales para los avatares: "Lucía", "Martínez" -> "LM". */
+export function iniciales(nombre: string, apellido?: string | null): string {
+  return `${nombre.trim()[0] ?? ''}${apellido?.trim()[0] ?? ''}`.toUpperCase() || '?';
+}

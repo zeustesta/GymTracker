@@ -34,8 +34,8 @@ export async function GET(req: NextRequest) {
     }
 
     const orderBy: Prisma.AlumnoOrderByWithRelationInput[] = [
-      { apellido: 'asc' },
-      { nombre: 'asc' }
+      { apellido: 'desc' },
+      { nombre: 'desc' }
     ];
 
     const pagination = parsePageParams(searchParams);

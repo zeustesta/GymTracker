@@ -1,0 +1,6 @@
+/* Estilos globales chicos: lo demas va en el tema (src/theme.ts) o en CSS modules. */
+
+button,
+select {
+  cursor: pointer;
+}

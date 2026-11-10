@@ -6,12 +6,14 @@ import { Routes } from "@/config/routes";
 import { formatFecha, formatMonto } from "@/lib/formato";
 import { queryKeys } from "@/lib/queryKeys";
 import { PagoService } from "@/services/PagoService";
-import { ActionIcon, Card, Group, TextInput, Tooltip } from "@mantine/core";
+import { ActionIcon, Group, Text, TextInput, Tooltip } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useDebouncedValue } from "@mantine/hooks";
 import { IconCash, IconEye, IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
+import { TableCard, tablaProps } from "@/components/Tables/TableCard";
+import { PersonaCell } from "@/components/Tables/PersonaCell";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -56,72 +58,74 @@ export default function PagosPage() {
 
   return (
     <BaseLayout
+      eyebrow="Gestión"
       title="Pagos"
+      description="Movimientos registrados y período que cubre cada cuota."
       icon={IconCash}
+      withBack={false}
       loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los pagos." : undefined}
     >
-      <Card withBorder>
-        <Group align="end">
-          <TextInput
-            label="Buscar alumno"
-            placeholder="Nombre, apellido o documento"
-            leftSection={<IconSearch size={16} />}
-            value={q}
-            onChange={(e) => {
-              setQ(e.currentTarget.value);
-              setPage(1);
-            }}
-            style={{ flex: 1, minWidth: 220 }}
-          />
+      <TableCard
+        filters={
+          <Group align="end">
+            <TextInput
+              label="Buscar alumno"
+              placeholder="Nombre, apellido o documento"
+              leftSection={<IconSearch size={16} />}
+              value={q}
+              onChange={(e) => {
+                setQ(e.currentTarget.value);
+                setPage(1);
+              }}
+              style={{ flex: 1, minWidth: 220 }}
+            />
 
-          <PlanSelect
-            label="Plan"
-            placeholder="Todos"
-            clearable
-            value={planId}
-            onChange={(value) => {
-              setPlanId(value);
-              setPage(1);
-            }}
-          />
+            <PlanSelect
+              label="Plan"
+              placeholder="Todos"
+              clearable
+              value={planId}
+              onChange={(value) => {
+                setPlanId(value);
+                setPage(1);
+              }}
+            />
 
-          <DatePickerInput
-            type="range"
-            label="Fecha de pago"
-            placeholder="Todas"
-            valueFormat="DD/MM/YYYY"
-            allowSingleDateInRange
-            clearable
-            value={fechaPago}
-            onChange={(value) => {
-              setFechaPago(value as Rango);
-              setPage(1);
-            }}
-            miw={250}
-          />
+            <DatePickerInput
+              type="range"
+              label="Fecha de pago"
+              placeholder="Todas"
+              valueFormat="DD/MM/YYYY"
+              allowSingleDateInRange
+              clearable
+              value={fechaPago}
+              onChange={(value) => {
+                setFechaPago(value as Rango);
+                setPage(1);
+              }}
+              miw={250}
+            />
 
-          <DatePickerInput
-            type="range"
-            label="Vencimiento"
-            placeholder="Todos"
-            valueFormat="DD/MM/YYYY"
-            allowSingleDateInRange
-            clearable
-            value={vence}
-            onChange={(value) => {
-              setVence(value as Rango);
-              setPage(1);
-            }}
-            miw={250}
-          />
-        </Group>
-      </Card>
-
-      <Card withBorder>
+            <DatePickerInput
+              type="range"
+              label="Vencimiento"
+              placeholder="Todos"
+              valueFormat="DD/MM/YYYY"
+              allowSingleDateInRange
+              clearable
+              value={vence}
+              onChange={(value) => {
+                setVence(value as Rango);
+                setPage(1);
+              }}
+              miw={250}
+            />
+          </Group>
+        }
+      >
         <DataTable
-          withTableBorder={false}
-          minHeight={150}
+          {...tablaProps}
           records={query.data?.Items ?? []}
           columns={[
             {
@@ -134,7 +138,7 @@ export default function PagosPage() {
                     component={Link}
                     href={Routes.AlumnoVer(pago.alumnoId)}
                     variant="subtle"
-                    color="grey"
+                    color="gray"
                   >
                     <IconEye size={16} />
                   </ActionIcon>
@@ -142,10 +146,13 @@ export default function PagosPage() {
               ),
             },
             { accessor: 'fechaPago', title: 'Fecha de pago', render: (pago) => formatFecha(pago.fechaPago) },
-            { accessor: 'alumno', title: 'Alumno', render: (pago) => `${pago.alumnoApellido}, ${pago.alumnoNombre}` },
-            { accessor: 'alumnoDocumento', title: 'Documento' },
+            {
+              accessor: 'alumno',
+              title: 'Alumno',
+              render: (pago) => <PersonaCell nombre={pago.alumnoNombre} apellido={pago.alumnoApellido} detalle={pago.alumnoDocumento} />,
+            },
             { accessor: 'planNombre', title: 'Plan' },
-            { accessor: 'monto', title: 'Monto', textAlign: 'right', render: (pago) => formatMonto(pago.monto) },
+            { accessor: 'monto', title: 'Monto', textAlign: 'right', render: (pago) => <Text size="sm" fw={600} c="gray.8">{formatMonto(pago.monto)}</Text> },
             { accessor: 'periodoDesde', title: 'Período desde', render: (pago) => formatFecha(pago.periodoDesde) },
             { accessor: 'periodoHasta', title: 'Vencimiento', render: (pago) => formatFecha(pago.periodoHasta) },
             { accessor: 'medio', title: 'Medio', render: (pago) => pago.medio ?? '—' },
@@ -157,7 +164,7 @@ export default function PagosPage() {
           fetching={query.isFetching}
           noRecordsText="No se encontraron pagos"
         />
-      </Card>
+      </TableCard>
     </BaseLayout>
   );
 }
