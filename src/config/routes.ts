@@ -15,6 +15,9 @@ export const Routes = {
   PlanEditar: (id: number) => `/planes/${id}/editar`,
 
   Pagos: "/pagos",
+  /** Alta de pago; con `alumnoId` abre con el alumno ya elegido. */
+  PagosNuevo: (alumnoId?: number) => (alumnoId ? `/pagos/nuevo?alumnoId=${alumnoId}` : "/pagos/nuevo"),
+  PagoEditar: (id: number) => `/pagos/${id}/editar`,
   Vencimientos: "/vencimientos",
 
   /** Solo rol Administrador (ver ADMIN_PATHS en src/proxy.ts). */

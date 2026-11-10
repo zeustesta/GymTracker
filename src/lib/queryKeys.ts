@@ -6,6 +6,8 @@ export const queryKeys = {
     all: () => ["alumnos"] as const,
     detail: (id: number) => ["alumnos", id] as const,
     list: (params: Record<string, unknown>) => ["alumnos", "list", params] as const,
+    /** Combo de alumnos (todos, sin paginar). */
+    catalogo: () => ["alumnos", "catalogo"] as const,
   },
   planes: {
     all: () => ["planes"] as const,
@@ -18,6 +20,9 @@ export const queryKeys = {
     all: () => ["pagos"] as const,
     list: (params: Record<string, unknown>) => ["pagos", "list", params] as const,
     byAlumno: (alumnoId: number) => ["pagos", "alumno", alumnoId] as const,
+    detail: (id: number) => ["pagos", "detalle", id] as const,
+    /** Precarga del formulario (plan, monto y periodo) para un alumno y fecha. */
+    sugerencia: (params: Record<string, unknown>) => ["pagos", "sugerencia", params] as const,
     /** Totales del mes en curso (tarjeta del inicio). */
     resumenMes: () => ["pagos", "resumen-mes"] as const,
   },

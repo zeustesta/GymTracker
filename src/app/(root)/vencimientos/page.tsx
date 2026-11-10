@@ -12,7 +12,9 @@ import { VencimientoService } from "@/services/VencimientoService";
 import type { EstadoVencimiento } from "@/types/Vencimiento";
 import { ActionIcon, Badge, Group, SegmentedControl, SimpleGrid, Text, TextInput, Tooltip } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconAlertTriangle, IconCalendarDue, IconCircleCheck, IconClockHour4, IconEye, IconSearch, IconUserQuestion } from "@tabler/icons-react";
+import { IconAlertTriangle, IconCalendarDue, IconCashPlus, IconCircleCheck, IconClockHour4, IconEye, IconSearch, IconUserQuestion } from "@tabler/icons-react";
+import { puedeGestionarPagos } from "@/lib/permisos";
+import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
 import Link from "next/link";
@@ -34,6 +36,8 @@ function normalizar(texto: string): string {
 }
 
 export default function VencimientosPage() {
+  const { data: session } = useSession();
+  const gestionaPagos = puedeGestionarPagos(session?.user?.rol);
   const [q, setQ] = useState('');
   const [estado, setEstado] = useState<Filtro>('TODOS');
   const [page, setPage] = useState(1);
@@ -125,13 +129,22 @@ export default function VencimientosPage() {
             {
               accessor: 'acciones',
               title: '',
-              width: 60,
+              width: 90,
               render: (item) => (
-                <Tooltip label="Ver alumno">
-                  <ActionIcon component={Link} href={Routes.AlumnoVer(item.alumnoId)} variant="subtle" color="gray">
-                    <IconEye size={16} />
-                  </ActionIcon>
-                </Tooltip>
+                <Group gap={4} wrap="nowrap">
+                  <Tooltip label="Ver alumno">
+                    <ActionIcon component={Link} href={Routes.AlumnoVer(item.alumnoId)} variant="subtle" color="gray">
+                      <IconEye size={16} />
+                    </ActionIcon>
+                  </Tooltip>
+                  {gestionaPagos ? (
+                    <Tooltip label="Registrar pago">
+                      <ActionIcon component={Link} href={Routes.PagosNuevo(item.alumnoId)} variant="subtle" color="gray">
+                        <IconCashPlus size={16} />
+                      </ActionIcon>
+                    </Tooltip>
+                  ) : null}
+                </Group>
               ),
             },
             {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
+import type { RolUsuario } from "@/types/Usuario";
 
 /**
  * Autorizacion de los route handlers. Una sola empresa: cualquier usuario
@@ -43,6 +44,7 @@ export interface RequestSession {
   /** Id (UUID) del usuario logueado. */
   userId: string;
   email: string;
+  rol: RolUsuario;
   isAdmin: boolean;
 }
 
@@ -53,8 +55,18 @@ export async function requireSession(): Promise<RequestSession> {
   return {
     userId: session.user.id,
     email: session.user.email ?? "",
+    rol: session.user.rol,
     isAdmin: session.user.isAdmin,
   };
+}
+
+/**
+ * Exige que el rol de la sesion este en `roles` (403 si no). Para acciones que no
+ * alcanza con estar logueado: si en el futuro entran otros perfiles (ej. alumnos),
+ * no las heredan solo por tener sesion.
+ */
+export function requireRol(session: RequestSession, roles: readonly RolUsuario[]): void {
+  if (!roles.includes(session.rol)) throw new AuthzError(403, ["No tenés permisos para realizar esta acción."]);
 }
 
 /** Para rutas exclusivas del rol Administrador: 403 si la sesion no lo tiene. */
