@@ -33,28 +33,32 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const orderBy: Prisma.AlumnoOrderByWithRelationInput[] = [
-      { apellido: 'desc' },
-      { nombre: 'desc' }
-    ];
+    // Orden alfabetico de la A a la Z por apellido y despues nombre, comparando en minuscula.
+    // Prisma no puede ordenar por lower(), asi que se ordenan los ids en memoria (solo
+    // id/apellido/nombre: son los alumnos de un gimnasio) y despues se cargan las filas.
+    const claves = await prisma.alumno.findMany({ where, select: { id: true, apellido: true, nombre: true } });
+    claves.sort((a, b) =>
+      a.apellido.toLowerCase().localeCompare(b.apellido.toLowerCase(), 'es')
+      || a.nombre.toLowerCase().localeCompare(b.nombre.toLowerCase(), 'es')
+      || a.id - b.id
+    );
+
+    const cargar = async (ids: number[]) => {
+      const filas = await prisma.alumno.findMany({ where: { id: { in: ids } }, include: alumnoRowInclude });
+      const porId = new Map(filas.map((alumno) => [alumno.id, alumno]));
+      return ids.flatMap((id) => {
+        const alumno = porId.get(id);
+        return alumno ? [alumnoToDto(alumno)] : [];
+      });
+    };
 
     const pagination = parsePageParams(searchParams);
     if (pagination) {
-      const [alumnos, total] = await Promise.all([
-        prisma.alumno.findMany({ where, include: alumnoRowInclude, orderBy, skip: pagination.skip, take: pagination.take }),
-        prisma.alumno.count({ where })
-      ]);
-  
-      return NextResponse.json(pagedResponse(alumnos.map(alumnoToDto), total, pagination));
+      const ids = claves.slice(pagination.skip, pagination.skip + pagination.take).map((c) => c.id);
+      return NextResponse.json(pagedResponse(await cargar(ids), claves.length, pagination));
     }
 
-    const alumnos = await prisma.alumno.findMany({
-      where,
-      include: alumnoRowInclude,
-      orderBy
-    })
-
-    return NextResponse.json(alumnos.map(alumnoToDto));
+    return NextResponse.json(await cargar(claves.map((c) => c.id)));
   });
 }
 
