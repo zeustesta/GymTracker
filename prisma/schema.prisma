@@ -92,6 +92,23 @@ model Pago {
   @@map("pagos")
 }
 
+/// Catalogo de ejercicios. Se precarga desde prisma/data/ejercicios.json (ver prisma/seed.mjs).
+model Ejercicio {
+  id            Int      @id @default(autoincrement())
+  nombre        String   @unique
+  /// Ver GRUPOS_MUSCULARES en src/types/Ejercicio.ts.
+  grupoMuscular String   @map("grupo_muscular")
+  /// Ver EQUIPAMIENTOS en src/types/Ejercicio.ts.
+  equipamiento  String
+  descripcion   String?
+  activo        Boolean  @default(true)
+  createdOn     DateTime @default(now()) @map("created_on") @db.Timestamptz
+  updatedOn     DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
+
+  @@index([grupoMuscular])
+  @@map("ejercicios")
+}
+
 // ---------------------------------------------------------------------------
 // Auth.js (login con Google). Los ids son UUID (texto) porque el adapter de
 // Prisma de Auth.js los espera string. Ver src/lib/auth.ts.

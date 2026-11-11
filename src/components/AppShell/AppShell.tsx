@@ -2,7 +2,7 @@
 
 import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconMoon, IconSun, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
+import { IconBarbell, IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconMoon, IconSun, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 import { signOut, useSession } from "next-auth/react";
@@ -24,6 +24,7 @@ const gestion: NavItem[] = [
   { href: Routes.Pagos, label: 'Pagos', icon: IconCash },
   { href: Routes.Vencimientos, label: 'Vencimientos', icon: IconCalendarDue },
   { href: Routes.Planes, label: 'Planes', icon: IconListDetails },
+  { href: Routes.Ejercicios, label: 'Ejercicios', icon: IconBarbell },
 ];
 
 const administracion: NavItem[] = [
