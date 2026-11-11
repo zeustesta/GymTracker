@@ -148,7 +148,7 @@ export default function PagosPage() {
                 setEstado((value as EstadoPagoFiltro) ?? 'VIGENTES');
                 setPage(1);
               }}
-              w={140}
+              w={180}
             />
           </Group>
         }
