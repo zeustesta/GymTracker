@@ -16,6 +16,11 @@ export const queryKeys = {
     /** Combo de planes (todos, sin paginar). */
     catalogo: () => ["planes", "catalogo"] as const,
   },
+  ejercicios: {
+    all: () => ["ejercicios"] as const,
+    detail: (id: number) => ["ejercicios", id] as const,
+    list: (params: Record<string, unknown>) => ["ejercicios", "list", params] as const,
+  },
   pagos: {
     all: () => ["pagos"] as const,
     list: (params: Record<string, unknown>) => ["pagos", "list", params] as const,
