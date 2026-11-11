@@ -31,10 +31,10 @@ export function BaseLayout({ children, icon: Icon, eyebrow, title, description, 
           ) : null}
           <div style={{ minWidth: 0 }}>
             {eyebrow ? <Text size="sm" fw={600} c="blue.6">{eyebrow}</Text> : null}
-            <Title order={1} fz={{ base: 24, sm: 30 }} lh={1.2} c="gray.9" style={{ letterSpacing: '-0.02em' }}>
+            <Title order={1} fz={{ base: 24, sm: 30 }} lh={1.2} c="var(--app-text-strong)" style={{ letterSpacing: '-0.02em' }}>
               {title}
             </Title>
-            {description ? <Text size="sm" c="gray.5" mt={6}>{description}</Text> : null}
+            {description ? <Text size="sm" c="var(--app-text-muted)" mt={6}>{description}</Text> : null}
           </div>
         </Group>
 

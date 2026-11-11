@@ -1,8 +1,8 @@
 'use client';
 
-import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
+import { IconCalendarDue, IconCash, IconHome, IconListDetails, IconLogout, IconMoon, IconSun, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 import { signOut, useSession } from "next-auth/react";
@@ -39,6 +39,28 @@ function iniciales(nombre: string): string {
 function fechaHoy(): string {
   const texto = dayjs().locale('es').format('dddd D [de] MMMM');
   return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/** Alterna entre claro y oscuro. La eleccion queda guardada en el navegador. */
+function BotonModo() {
+  const { setColorScheme } = useMantineColorScheme();
+  const actual = useComputedColorScheme('light', { getInitialValueInEffect: true });
+
+  return (
+    <Tooltip label="Cambiar modo claro / oscuro" withArrow>
+      <ActionIcon
+        variant="subtle"
+        color="gray"
+        size="lg"
+        radius="xl"
+        aria-label="Cambiar modo claro / oscuro"
+        onClick={() => setColorScheme(actual === 'dark' ? 'light' : 'dark')}
+      >
+        <IconMoon size={18} className={classes.iconoModoOscuro} />
+        <IconSun size={18} className={classes.iconoModoClaro} />
+      </ActionIcon>
+    </Tooltip>
+  );
 }
 
 export default function AppShellLayout({ children } : { children: ReactNode }) {
@@ -90,13 +112,14 @@ export default function AppShellLayout({ children } : { children: ReactNode }) {
           </Group>
 
           <Group gap="sm" wrap="nowrap">
+            <BotonModo />
             <Group gap="sm" wrap="nowrap">
               <Avatar size={36} src={session?.user?.image ?? null} classNames={{ placeholder: classes.userAvatar }}>
                 {iniciales(nombreUsuario)}
               </Avatar>
               <div style={{ minWidth: 0 }}>
-                <Text size="sm" fw={700} c="gray.8" truncate maw={180} visibleFrom="sm">{nombreUsuario}</Text>
-                <Text size="xs" c="gray.4" visibleFrom="sm">{rolUsuario}</Text>
+                <Text size="sm" fw={700} c="var(--app-text)" truncate maw={180} visibleFrom="sm">{nombreUsuario}</Text>
+                <Text size="xs" c="var(--app-text-subtle)" visibleFrom="sm">{rolUsuario}</Text>
               </div>
             </Group>
             <Divider orientation="vertical" my={18} />

@@ -148,7 +148,7 @@ export default function PagosPage() {
                 setEstado((value as EstadoPagoFiltro) ?? 'VIGENTES');
                 setPage(1);
               }}
-              w={140}
+              w={180}
             />
           </Group>
         }
@@ -197,7 +197,7 @@ export default function PagosPage() {
               render: (pago) => <PersonaCell nombre={pago.alumnoNombre} apellido={pago.alumnoApellido} detalle={pago.alumnoDocumento} />,
             },
             { accessor: 'planNombre', title: 'Plan' },
-            { accessor: 'monto', title: 'Monto', textAlign: 'right', render: (pago) => <Text size="sm" fw={600} c="gray.8">{formatMonto(pago.monto)}</Text> },
+            { accessor: 'monto', title: 'Monto', textAlign: 'right', render: (pago) => <Text size="sm" fw={600} c="var(--app-text)">{formatMonto(pago.monto)}</Text> },
             { accessor: 'periodoDesde', title: 'Período desde', render: (pago) => formatFecha(pago.periodoDesde) },
             { accessor: 'periodoHasta', title: 'Vencimiento', render: (pago) => formatFecha(pago.periodoHasta) },
             { accessor: 'medio', title: 'Medio', render: (pago) => medioPagoLabel(pago.medio) },

@@ -17,10 +17,10 @@ export function PersonaCell({ nombre, apellido, detalle, color = 'blue' }: Perso
         {iniciales(nombre, apellido)}
       </Avatar>
       <div style={{ minWidth: 0 }}>
-        <Text size="sm" fw={600} c="gray.8" truncate>
+        <Text size="sm" fw={600} c="var(--app-text)" truncate>
           {apellido ? `${apellido}, ${nombre}` : nombre}
         </Text>
-        {detalle ? <Text size="xs" c="gray.5" truncate>{detalle}</Text> : null}
+        {detalle ? <Text size="xs" c="var(--app-text-muted)" truncate>{detalle}</Text> : null}
       </div>
     </Group>
   );
