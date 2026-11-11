@@ -161,8 +161,8 @@ export default function VencimientosPage() {
               render: (item) =>
                 item.vence ? (
                   <div>
-                    <Text size="sm" fw={600} c="gray.8">{formatFecha(item.vence)}</Text>
-                    <Text size="xs" c={item.estado === 'VENCIDO' ? 'red.6' : 'gray.5'}>{textoDias(item.dias)}</Text>
+                    <Text size="sm" fw={600} c="var(--app-text)">{formatFecha(item.vence)}</Text>
+                    <Text size="xs" c={item.estado === 'VENCIDO' ? 'red.6' : 'var(--app-text-muted)'}>{textoDias(item.dias)}</Text>
                   </div>
                 ) : '—',
             },

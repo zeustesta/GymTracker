@@ -22,9 +22,9 @@ export function StatCard({ icon: Icon, label, value, detail, color, onClick, act
           <Icon size={22} stroke={1.8} />
         </ThemeIcon>
       </Group>
-      <Text mt="lg" size="sm" fw={500} c="gray.5">{label}</Text>
-      <Text mt={4} fz={30} fw={700} lh={1.1} c="gray.9" style={{ letterSpacing: '-0.02em' }}>{value}</Text>
-      {detail ? <Text mt={4} size="xs" c="gray.4">{detail}</Text> : null}
+      <Text mt="lg" size="sm" fw={500} c="var(--app-text-muted)">{label}</Text>
+      <Text mt={4} fz={30} fw={700} lh={1.1} c="var(--app-text-strong)" style={{ letterSpacing: '-0.02em' }}>{value}</Text>
+      {detail ? <Text mt={4} size="xs" c="var(--app-text-subtle)">{detail}</Text> : null}
     </Card>
   );
 

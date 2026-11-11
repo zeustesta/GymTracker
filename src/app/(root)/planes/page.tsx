@@ -103,12 +103,12 @@ export default function PlanesPage() {
                 </Tooltip>
               ),
             },
-            { accessor: 'nombre', title: 'Nombre', render: (plan) => <Text size="sm" fw={600} c="gray.8">{plan.nombre}</Text> },
+            { accessor: 'nombre', title: 'Nombre', render: (plan) => <Text size="sm" fw={600} c="var(--app-text)">{plan.nombre}</Text> },
             {
               accessor: 'precio',
               title: 'Precio',
               textAlign: 'right',
-              render: (plan) => (plan.precio === null ? '—' : <Text size="sm" fw={600} c="gray.8">{formatMonto(plan.precio)}</Text>),
+              render: (plan) => (plan.precio === null ? '—' : <Text size="sm" fw={600} c="var(--app-text)">{formatMonto(plan.precio)}</Text>),
             },
             {
               accessor: 'activo',

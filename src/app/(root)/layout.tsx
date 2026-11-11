@@ -28,7 +28,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="es" className={manrope.variable} {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript />
+        {/* "auto": sigue al sistema hasta que el usuario elija un modo desde el header. */}
+        <ColorSchemeScript defaultColorScheme="auto" />
       </head>
       <body>
         <Providers session={session}>

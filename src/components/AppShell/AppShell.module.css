@@ -1,9 +1,9 @@
-/* Navbar oscura y header claro con blur, como en el diseño de referencia. */
+/* Navbar oscura y header con blur, como en el diseño de referencia. Los colores de modo salen de src/theme.ts. */
 
 .navbar {
   background-color: #020617;
   color: var(--mantine-color-white);
-  border-inline-end: none;
+  border-inline-end: 1px solid var(--app-navbar-border);
 }
 
 .brand {
@@ -85,26 +85,39 @@
 }
 
 .header {
-  background-color: rgb(255 255 255 / 0.9);
+  background-color: var(--app-header-bg);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgb(226 232 240 / 0.8);
+  border-bottom: 1px solid var(--app-header-border);
 }
 
 .fecha {
   font-size: 14px;
   font-weight: 500;
-  color: var(--mantine-color-gray-5);
+  color: var(--app-text-muted);
+}
+
+/* El boton de modo muestra la luna en claro y el sol en oscuro, sin esperar a hidratar. */
+.iconoModoOscuro {
+  @mixin dark {
+    display: none;
+  }
+}
+
+.iconoModoClaro {
+  @mixin light {
+    display: none;
+  }
 }
 
 .userAvatar {
-  background-color: var(--mantine-color-gray-9);
+  background-color: var(--app-avatar-bg);
   color: var(--mantine-color-white);
   font-size: 12px;
   font-weight: 700;
 }
 
 .main {
-  background-color: var(--mantine-color-gray-0);
+  background-color: var(--app-page-bg);
 }
 
 .content {
