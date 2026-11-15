@@ -1,4 +1,4 @@
-import type { AlumnoRequestDTO, AlumnoRowDTO } from "@/types/Alumno";
+import { OBSERVACIONES_MAX, type AlumnoRequestDTO, type AlumnoRowDTO } from "@/types/Alumno";
 import type { Prisma } from "@/generated/prisma/client";
 import { FORMATO_INVALIDO, REQUERIDO } from "./validationMessages";
 
@@ -26,6 +26,7 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
 
   const telefono = obtenerValor(body.telefono);
   const email = obtenerValor(body.email) || null;
+  const observaciones = obtenerValor(body.observaciones) || null;
 
   const errors: string[] = [];
 
@@ -36,6 +37,10 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
 
   if (email && !email.includes("@")) {
     errors.push(`Email: ${FORMATO_INVALIDO}`);
+  }
+
+  if (observaciones && observaciones.length > OBSERVACIONES_MAX) {
+    errors.push(`Observaciones: no puede superar los ${OBSERVACIONES_MAX} caracteres.`);
   }
 
   const planId = body.planId ?? null;
@@ -53,6 +58,7 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
     nroDocumento,
     telefono,
     email,
+    observaciones,
     activo: typeof body.activo === "boolean" ? body.activo : true,
     planId: planId as number | null,
   };
@@ -82,6 +88,7 @@ export function alumnoToDto(row: AlumnoRow): AlumnoRowDTO {
     nroDocumento: row.nroDocumento,
     telefono: row.telefono,
     email: row.email,
+    observaciones: row.observaciones,
     activo: row.activo,
     planId: asignacion?.planId ?? null,
     planNombre: asignacion?.plan.nombre ?? null,
