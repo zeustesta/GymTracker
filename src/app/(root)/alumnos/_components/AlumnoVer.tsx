@@ -1,32 +1,35 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FichaCampo } from "@/components/Layouts/FichaCampo";
+import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
+import { puedeGestionarPagos } from "@/lib/permisos";
 import { queryKeys } from "@/lib/queryKeys";
 import { AlumnoService } from "@/services/AlumnoService";
-import { Badge, Card, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
+import { IconCashPlus, IconPencil, IconUsers } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
+import Link from "next/link";
 
 export default function AlumnoVer({ id }: { id: number }) {
+  const { data: session } = useSession();
+  const gestionaPagos = puedeGestionarPagos(session?.user?.rol);
+
   const query = useQuery({
     queryKey: queryKeys.alumnos.detail(id),
     queryFn: () => AlumnoService.GetById(id)
   });
 
   if (!query.data) {
-    const error = query.error instanceof HttpError 
-      ? query.error.status === 404
-        ? "El alumno no existe"
-        : "No se pudo cargar el alumno"
-      : query.error
-        ? "No se pudo cargar el alumno" 
-        : undefined;
-
+    const noExiste = query.error instanceof HttpError && query.error.status === 404;
     return (
       <BaseLayout
         title="Alumno"
+        icon={IconUsers}
         loading={query.isLoading}
-        error={error}
+        error={query.isError ? (noExiste ? "El alumno no existe." : "No se pudo cargar el alumno.") : undefined}
       />
     );
   }
@@ -34,52 +37,37 @@ export default function AlumnoVer({ id }: { id: number }) {
   const alumno = query.data;
 
   return (
-    <BaseLayout 
-      title={`Alumno: ${alumno.apellido}, ${alumno.nombre}`}
-      loading={query.isLoading}
+    <BaseLayout
+      title={`${alumno.apellido}, ${alumno.nombre}`}
+      icon={IconUsers}
+      buttons={
+        <>
+          {gestionaPagos && alumno.activo ? (
+            <Button component={Link} href={Routes.PagosNuevo(alumno.id)} variant="default" leftSection={<IconCashPlus size={16} />}>
+              Registrar pago
+            </Button>
+          ) : null}
+          <Button component={Link} href={Routes.AlumnoEditar(alumno.id)} leftSection={<IconPencil size={16} />}>
+            Modificar
+          </Button>
+        </>
+      }
     >
-      <Card withBorder>
+      <Card>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Nombre</Text>
-            <Text>{alumno.nombre}</Text>
-          </Stack>
-
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Apellido</Text>
-            <Text>{alumno.apellido}</Text>
-          </Stack>
-
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Documento</Text>
-            <Text>{alumno.nroDocumento}</Text>
-          </Stack>
-
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Teléfono</Text>
-            <Text>{alumno.telefono ?? '—'}</Text>
-          </Stack>
-
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Email</Text>
-            <Text>{alumno.email ?? '—'}</Text>
-          </Stack>
-
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Plan</Text>
-            <Text>{alumno.planNombre ?? '—'}</Text>
-          </Stack>
-
-          <Stack gap={2}>
-            <Text size="sm" c="dimmed">Estado</Text>
-            <div>
-              <Badge color={alumno.activo ? 'green' : 'gray'}>
-                {alumno.activo ? 'Activo' : 'Inactivo'}
-              </Badge>
-            </div>
-          </Stack>
+          <FichaCampo label="Nombre">{alumno.nombre}</FichaCampo>
+          <FichaCampo label="Apellido">{alumno.apellido}</FichaCampo>
+          <FichaCampo label="Documento">{alumno.nroDocumento}</FichaCampo>
+          <FichaCampo label="Teléfono">{alumno.telefono}</FichaCampo>
+          <FichaCampo label="Email">{alumno.email}</FichaCampo>
+          <FichaCampo label="Plan">{alumno.planNombre}</FichaCampo>
+          <FichaCampo label="Estado">
+            <Badge color={alumno.activo ? 'green' : 'gray'}>
+              {alumno.activo ? 'Activo' : 'Inactivo'}
+            </Badge>
+          </FichaCampo>
         </SimpleGrid>
       </Card>
     </BaseLayout>
-  )
-}
+  );
+}

@@ -5,11 +5,12 @@ import { Routes } from "@/config/routes";
 import { formatMonto } from "@/lib/formato";
 import { queryKeys } from "@/lib/queryKeys";
 import { PlanService } from "@/services/PlanService";
-import { ActionIcon, Badge, Button, Group, Select, Text, TextInput, Tooltip } from "@mantine/core";
+import { Badge, Button, Group, Select, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconListDetails, IconPencil, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconListDetails, IconPlus, IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
+import { AccionVer } from "@/components/Tables/AccionVer";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import Link from "next/link";
 import { useState } from "react";
@@ -90,18 +91,7 @@ export default function PlanesPage() {
               accessor: 'acciones',
               title: '',
               width: 60,
-              render: (plan) => (
-                <Tooltip label="Modificar plan">
-                  <ActionIcon
-                    component={Link}
-                    href={Routes.PlanEditar(plan.id)}
-                    variant="subtle"
-                    color="gray"
-                  >
-                    <IconPencil size={16} />
-                  </ActionIcon>
-                </Tooltip>
-              ),
+              render: (plan) => <AccionVer href={Routes.PlanVer(plan.id)} label="Ver plan" />,
             },
             { accessor: 'nombre', title: 'Nombre', render: (plan) => <Text size="sm" fw={600} c="var(--app-text)">{plan.nombre}</Text> },
             {

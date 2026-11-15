@@ -5,11 +5,12 @@ import { Routes } from "@/config/routes";
 import { queryKeys } from "@/lib/queryKeys";
 import { UsuarioService } from "@/services/UsuarioService";
 import { ROLES_USUARIO, type RolUsuario } from "@/types/Usuario";
-import { ActionIcon, Badge, Button, Group, Select, TextInput, Tooltip } from "@mantine/core";
+import { Badge, Button, Group, Select, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconPencil, IconPlus, IconSearch, IconUserShield } from "@tabler/icons-react";
+import { IconPlus, IconSearch, IconUserShield } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
+import { AccionVer } from "@/components/Tables/AccionVer";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import { PersonaCell } from "@/components/Tables/PersonaCell";
 import Link from "next/link";
@@ -97,13 +98,7 @@ export default function UsuariosPage() {
               accessor: 'acciones',
               title: '',
               width: 60,
-              render: (usuario) => (
-                <Tooltip label="Modificar usuario">
-                  <ActionIcon component={Link} href={Routes.UsuarioEditar(usuario.id)} variant="subtle" color="gray">
-                    <IconPencil size={16} />
-                  </ActionIcon>
-                </Tooltip>
-              ),
+              render: (usuario) => <AccionVer href={Routes.UsuarioVer(usuario.id)} label="Ver usuario" />,
             },
             {
               accessor: 'email',

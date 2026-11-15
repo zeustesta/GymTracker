@@ -83,7 +83,7 @@ function PlanFormEditor({ id, initial }: { id?: number; initial: FormValues }) {
       marcarDesactualizadas(queryClient, [queryKeys.planes.all(), queryKeys.alumnos.all(), queryKeys.pagos.all()]);
       queryClient.setQueryData(queryKeys.planes.detail(plan.id), plan);
       notifySuccess(esEdicion ? 'Plan modificado.' : 'Plan creado.');
-      router.replace(Routes.Planes);
+      router.replace(Routes.PlanVer(plan.id));
     },
     onError: (error) => notifyError(error),
   });
@@ -97,7 +97,7 @@ function PlanFormEditor({ id, initial }: { id?: number; initial: FormValues }) {
       )}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.replace(Routes.Planes)}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
             Cancelar
           </Button>
           <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>

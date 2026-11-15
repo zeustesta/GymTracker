@@ -5,15 +5,15 @@ import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import { Routes } from "@/config/routes";
 import { queryKeys } from "@/lib/queryKeys";
 import { EjercicioService } from "@/services/EjercicioService";
-import { EQUIPAMIENTOS, GRUPOS_MUSCULARES, equipamientoLabel, grupoMuscularLabel, type EjercicioRowDTO } from "@/types/Ejercicio";
-import { ActionIcon, Badge, Button, Group, Select, Text, TextInput, Tooltip } from "@mantine/core";
+import { AccionVer } from "@/components/Tables/AccionVer";
+import { EQUIPAMIENTOS, GRUPOS_MUSCULARES, equipamientoLabel, grupoMuscularLabel } from "@/types/Ejercicio";
+import { Badge, Button, Group, Select, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconBarbell, IconPencil, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
+import { IconBarbell, IconPlus, IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
 import Link from "next/link";
 import { useState } from "react";
-import { EliminarEjercicioModal } from "./_components/EliminarEjercicioModal";
 
 const PAGE_SIZE = 25;
 
@@ -24,7 +24,6 @@ export default function EjerciciosPage() {
   const [activo, setActivo] = useState<boolean | null>(true);
   const [page, setPage] = useState(1);
   const [qFiltro] = useDebouncedValue(q.trim(), 350);
-  const [eliminando, setEliminando] = useState<EjercicioRowDTO | null>(null);
 
   const params = {
     page,
@@ -56,8 +55,6 @@ export default function EjerciciosPage() {
         </Button>
       }
     >
-      <EliminarEjercicioModal ejercicio={eliminando} onClose={() => setEliminando(null)} />
-
       <TableCard
         filters={
           <Group align="end">
@@ -122,21 +119,8 @@ export default function EjerciciosPage() {
             {
               accessor: 'acciones',
               title: '',
-              width: 90,
-              render: (ejercicio) => (
-                <Group gap={4} wrap="nowrap">
-                  <Tooltip label="Modificar ejercicio">
-                    <ActionIcon component={Link} href={Routes.EjercicioEditar(ejercicio.id)} variant="subtle" color="gray">
-                      <IconPencil size={16} />
-                    </ActionIcon>
-                  </Tooltip>
-                  <Tooltip label="Eliminar ejercicio">
-                    <ActionIcon variant="subtle" color="red" onClick={() => setEliminando(ejercicio)}>
-                      <IconTrash size={16} />
-                    </ActionIcon>
-                  </Tooltip>
-                </Group>
-              ),
+              width: 60,
+              render: (ejercicio) => <AccionVer href={Routes.EjercicioVer(ejercicio.id)} label="Ver ejercicio" />,
             },
             {
               accessor: 'nombre',
