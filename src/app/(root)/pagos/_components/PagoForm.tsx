@@ -181,11 +181,12 @@ function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormVal
       };
       return esEdicion ? PagoService.Update(pago.id, request) : PagoService.Create(request);
     },
-    onSuccess: () => {
+    onSuccess: (guardado) => {
       // Un pago cambia la grilla de pagos, los vencimientos y los totales del inicio.
       marcarDesactualizadas(queryClient, [queryKeys.pagos.all(), queryKeys.vencimientos.all(), queryKeys.alumnos.all()]);
       notifySuccess(esEdicion ? 'Pago modificado.' : 'Pago registrado.');
-      router.replace(Routes.Pagos);
+      queryClient.setQueryData(queryKeys.pagos.detail(guardado.id), guardado);
+      router.replace(Routes.PagoVer(guardado.id));
     },
     onError: (error) => notifyError(error),
   });

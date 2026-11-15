@@ -90,7 +90,7 @@ function EjercicioFormEditor({ id, initial }: { id?: number; initial: FormValues
       marcarDesactualizadas(queryClient, [queryKeys.ejercicios.all()]);
       queryClient.setQueryData(queryKeys.ejercicios.detail(ejercicio.id), ejercicio);
       notifySuccess(esEdicion ? 'Ejercicio modificado.' : 'Ejercicio creado.');
-      router.replace(Routes.Ejercicios);
+      router.replace(Routes.EjercicioVer(ejercicio.id));
     },
     onError: (error) => notifyError(error),
   });
@@ -110,7 +110,7 @@ function EjercicioFormEditor({ id, initial }: { id?: number; initial: FormValues
       )}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.replace(Routes.Ejercicios)}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
             Cancelar
           </Button>
           <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>

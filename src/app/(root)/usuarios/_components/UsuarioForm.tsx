@@ -88,7 +88,7 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
       marcarDesactualizadas(queryClient, [queryKeys.usuarios.all()]);
       queryClient.setQueryData(queryKeys.usuarios.detail(usuario.id), usuario);
       notifySuccess(esEdicion ? 'Usuario modificado.' : 'Usuario creado. Ya puede entrar con su cuenta de Google.');
-      router.replace(Routes.Usuarios);
+      router.replace(Routes.UsuarioVer(usuario.id));
     },
     onError: (error) => notifyError(error),
   });
@@ -100,7 +100,7 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
       onSubmit={form.onSubmit((values) => mutation.mutate(values))}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.replace(Routes.Usuarios)}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
             Cancelar
           </Button>
           <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>

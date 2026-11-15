@@ -7,19 +7,19 @@ import { formatFecha, formatMonto } from "@/lib/formato";
 import { queryKeys } from "@/lib/queryKeys";
 import { puedeGestionarPagos } from "@/lib/permisos";
 import { PagoService } from "@/services/PagoService";
-import { ESTADOS_PAGO_FILTRO, medioPagoLabel, type EstadoPagoFiltro, type PagoRowDTO } from "@/types/Pago";
-import { ActionIcon, Badge, Button, Group, Select, Text, TextInput, Tooltip } from "@mantine/core";
+import { ESTADOS_PAGO_FILTRO, medioPagoLabel, type EstadoPagoFiltro } from "@/types/Pago";
+import { Badge, Button, Group, Select, Text, TextInput, Tooltip } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconBan, IconCash, IconEye, IconPencil, IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconCash, IconPlus, IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
+import { AccionVer } from "@/components/Tables/AccionVer";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import { PersonaCell } from "@/components/Tables/PersonaCell";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useState } from "react";
-import { AnularPagoModal } from "./_components/AnularPagoModal";
 
 const PAGE_SIZE = 25;
 
@@ -40,7 +40,6 @@ export default function PagosPage() {
   const [estado, setEstado] = useState<EstadoPagoFiltro>('VIGENTES');
   const [page, setPage] = useState(1);
   const [qFiltro] = useDebouncedValue(q.trim(), 350);
-  const [anulando, setAnulando] = useState<PagoRowDTO | null>(null);
   const { data: session } = useSession();
   const gestiona = puedeGestionarPagos(session?.user?.rol);
 
@@ -82,7 +81,6 @@ export default function PagosPage() {
         ) : undefined
       }
     >
-      <AnularPagoModal pago={anulando} onClose={() => setAnulando(null)} />
       <TableCard
         filters={
           <Group align="end">
@@ -160,35 +158,8 @@ export default function PagosPage() {
             {
               accessor: 'acciones',
               title: '',
-              width: 120,
-              render: (pago) => (
-                <Group gap={4} wrap="nowrap">
-                  <Tooltip label="Ver alumno">
-                    <ActionIcon
-                      component={Link}
-                      href={Routes.AlumnoVer(pago.alumnoId)}
-                      variant="subtle"
-                      color="gray"
-                    >
-                      <IconEye size={16} />
-                    </ActionIcon>
-                  </Tooltip>
-                  {gestiona && !pago.anulado ? (
-                    <Tooltip label="Modificar pago">
-                      <ActionIcon component={Link} href={Routes.PagoEditar(pago.id)} variant="subtle" color="gray">
-                        <IconPencil size={16} />
-                      </ActionIcon>
-                    </Tooltip>
-                  ) : null}
-                  {gestiona && pago.esUltimo ? (
-                    <Tooltip label="Anular pago">
-                      <ActionIcon variant="subtle" color="red" onClick={() => setAnulando(pago)} aria-label="Anular pago">
-                        <IconBan size={16} />
-                      </ActionIcon>
-                    </Tooltip>
-                  ) : null}
-                </Group>
-              ),
+              width: 60,
+              render: (pago) => <AccionVer href={Routes.PagoVer(pago.id)} label="Ver pago" />,
             },
             { accessor: 'fechaPago', title: 'Fecha de pago', render: (pago) => formatFecha(pago.fechaPago) },
             {

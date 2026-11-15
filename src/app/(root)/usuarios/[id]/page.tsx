@@ -1,6 +1,7 @@
-import { UsuarioForm } from "../_components/UsuarioForm";
+import { UsuarioVer } from "../_components/UsuarioVer";
 
-export default async function UsuarioEditarPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function UsuarioPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <UsuarioForm id={id} />;
+
+  return <UsuarioVer id={id} />;
 }

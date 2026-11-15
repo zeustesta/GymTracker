@@ -26,7 +26,7 @@ export function AnularPagoModal({ pago, onClose }: { pago: PagoRowDTO | null; on
   const mutation = useMutation({
     mutationFn: (datos: { id: number; motivo: string }) => PagoService.Anular(datos.id, { motivo: datos.motivo }),
     onSuccess: () => {
-      // Se queda en la grilla: se vuelven a pedir pagos, vencimientos y totales del inicio.
+      // Se queda en la ficha: se vuelven a pedir el pago, los pagos, vencimientos y totales del inicio.
       void queryClient.invalidateQueries({ queryKey: queryKeys.pagos.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.vencimientos.all() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.alumnos.all() });

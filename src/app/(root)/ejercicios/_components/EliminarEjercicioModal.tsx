@@ -8,8 +8,16 @@ import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-/** Confirmacion del borrado. `ejercicio` en null = cerrado. */
-export function EliminarEjercicioModal({ ejercicio, onClose }: { ejercicio: EjercicioRowDTO | null; onClose: () => void }) {
+interface EliminarEjercicioModalProps {
+  /** `null` = cerrado. */
+  ejercicio: EjercicioRowDTO | null;
+  onClose: () => void;
+  /** Despues de borrarlo (ej. volver al listado desde la ficha). */
+  onEliminado?: () => void;
+}
+
+/** Confirmacion del borrado. */
+export function EliminarEjercicioModal({ ejercicio, onClose, onEliminado }: EliminarEjercicioModalProps) {
   const queryClient = useQueryClient();
 
   const mutation = useMutation({
@@ -19,6 +27,7 @@ export function EliminarEjercicioModal({ ejercicio, onClose }: { ejercicio: Ejer
       void queryClient.invalidateQueries({ queryKey: queryKeys.ejercicios.all() });
       notifySuccess('Ejercicio eliminado.');
       onClose();
+      onEliminado?.();
     },
     // Si esta en uso, la API responde 409 con el mensaje que sugiere desactivarlo.
     onError: (err) => notifyError(err),

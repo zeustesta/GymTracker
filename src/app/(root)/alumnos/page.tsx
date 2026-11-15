@@ -5,13 +5,12 @@ import { PlanSelect } from "@/components/Selects/PlanSelect";
 import { Routes } from "@/config/routes";
 import { queryKeys } from "@/lib/queryKeys";
 import { AlumnoService } from "@/services/AlumnoService";
-import { ActionIcon, Badge, Button, Group, Select, TextInput, Tooltip } from "@mantine/core";
+import { Badge, Button, Group, Select, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { IconCashPlus, IconEye, IconPencil, IconPlus, IconSearch, IconUsers } from "@tabler/icons-react";
-import { puedeGestionarPagos } from "@/lib/permisos";
-import { useSession } from "next-auth/react";
+import { IconPlus, IconSearch, IconUsers } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
+import { AccionVer } from "@/components/Tables/AccionVer";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import { PersonaCell } from "@/components/Tables/PersonaCell";
 import Link from "next/link";
@@ -20,8 +19,6 @@ import { useState } from "react";
 const PAGE_SIZE = 25;
 
 export default function AlumnosPage() {
-  const { data: session } = useSession();
-  const gestionaPagos = puedeGestionarPagos(session?.user?.rol);
   const [q, setQ] = useState('');
   const [activo, setActivo] = useState<boolean | null>(true);
   const [planId, setPlanId] = useState<string | null>(null);
@@ -104,40 +101,11 @@ export default function AlumnosPage() {
           {...tablaProps}
           records={query.data?.Items ?? []}
           columns={[
-            { accessor: 'acciones',
+            {
+              accessor: 'acciones',
               title: '',
-              width: 120,
-              render: (alumno) => (
-                <Group gap={4} wrap="nowrap">
-                  <Tooltip label="Ver alumno">
-                    <ActionIcon
-                      component={Link}
-                      href={Routes.AlumnoVer(alumno.id)}
-                      variant="subtle"
-                      color="gray"
-                    >
-                      <IconEye size={16} />
-                    </ActionIcon>
-                  </Tooltip>
-                  <Tooltip label="Modificar alumno">
-                    <ActionIcon
-                      component={Link}
-                      href={Routes.AlumnoEditar(alumno.id)}
-                      variant="subtle"
-                      color="gray"
-                    >
-                      <IconPencil size={16} />
-                    </ActionIcon>
-                  </Tooltip>
-                  {gestionaPagos && alumno.activo ? (
-                    <Tooltip label="Registrar pago">
-                      <ActionIcon component={Link} href={Routes.PagosNuevo(alumno.id)} variant="subtle" color="gray">
-                        <IconCashPlus size={16} />
-                      </ActionIcon>
-                    </Tooltip>
-                  ) : null}
-                </Group>
-              ),
+              width: 60,
+              render: (alumno) => <AccionVer href={Routes.AlumnoVer(alumno.id)} label="Ver alumno" />,
             },
             {
               accessor: 'apellido',
