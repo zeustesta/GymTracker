@@ -3,7 +3,8 @@ export interface AlumnoRowDTO {
   nombre: string
   apellido: string
   nroDocumento: string
-  telefono: string | null
+  /** Obligatorio. Puede venir '' en alumnos cargados antes de que fuera obligatorio. */
+  telefono: string
   email: string | null
   activo: boolean
   /** Plan actual del alumno. `null` si no tiene ninguno asignado. */
@@ -15,7 +16,7 @@ export interface AlumnoRequestDTO {
   nombre: string
   apellido: string
   nroDocumento: string
-  telefono: string | null
+  telefono: string
   email: string | null
   activo: boolean
   planId: number | null

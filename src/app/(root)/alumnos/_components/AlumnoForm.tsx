@@ -45,7 +45,7 @@ function aFormValues(alumno: AlumnoRowDTO): FormValues {
     nombre: alumno.nombre,
     apellido: alumno.apellido,
     nroDocumento: alumno.nroDocumento,
-    telefono: alumno.telefono ?? '',
+    telefono: alumno.telefono,
     email: alumno.email ?? '',
     activo: alumno.activo,
     planId: alumno.planId === null ? null : String(alumno.planId),
@@ -58,7 +58,7 @@ function aRequest(values: FormValues): AlumnoRequestDTO {
     nombre: values.nombre.trim(),
     apellido: values.apellido.trim(),
     nroDocumento: values.nroDocumento.trim(),
-    telefono: values.telefono.trim() || null,
+    telefono: values.telefono.trim(),
     email: values.email.trim() || null,
     activo: values.activo,
     planId: values.planId === null ? null : Number(values.planId),
@@ -105,6 +105,7 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
       nombre: (nombre) => (nombre.trim() ? null : REQUERIDO),
       apellido: (apellido) => (apellido.trim() ? null : REQUERIDO),
       nroDocumento: (nroDocumento) => (nroDocumento.trim() ? null : REQUERIDO),
+      telefono: (telefono) => (telefono.trim() ? null : REQUERIDO),
     },
   });
 
@@ -148,7 +149,7 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
           <TextInput label="Nro. de documento" withAsterisk inputMode="numeric" {...form.getInputProps('nroDocumento')} />
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
-          <TextInput label="Teléfono" type="tel" {...form.getInputProps('telefono')} />
+          <TextInput label="Teléfono" withAsterisk type="tel" {...form.getInputProps('telefono')} />
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
           <TextInput label="Email" type="email" {...form.getInputProps('email')} />

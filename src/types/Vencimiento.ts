@@ -12,7 +12,7 @@ export interface VencimientoRowDTO {
   nombre: string
   apellido: string
   nroDocumento: string
-  telefono: string | null
+  telefono: string
   planNombre: string | null
   /** "YYYY-MM-DD" del ultimo pago, o `null` si nunca pago. */
   ultimoPago: string | null
