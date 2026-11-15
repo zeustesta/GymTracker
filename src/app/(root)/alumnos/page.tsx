@@ -114,7 +114,7 @@ export default function AlumnosPage() {
             },
             { accessor: 'nroDocumento', title: 'Documento' },
             { accessor: 'planNombre', title: 'Plan', render: (alumno) => alumno.planNombre ?? '—' },
-            { accessor: 'telefono', title: 'Teléfono' },
+            { accessor: 'telefono', title: 'Teléfono', render: (alumno) => alumno.telefono || '—' },
             {
               accessor: 'activo',
               title: 'Estado',

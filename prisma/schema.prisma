@@ -12,7 +12,7 @@ model Alumno {
   nombre       String
   apellido     String
   nroDocumento String   @unique @map("nro_documento")
-  telefono     String?
+  telefono     String
   email        String?  @unique
   activo       Boolean  @default(true)
   createdOn    DateTime @default(now()) @map("created_on") @db.Timestamptz

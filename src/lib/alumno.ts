@@ -24,7 +24,7 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
   const apellido = obtenerValor(body.apellido);
   const nroDocumento = normalizarDocumento(obtenerValor(body.nroDocumento));
 
-  const telefono = obtenerValor(body.telefono) || null;
+  const telefono = obtenerValor(body.telefono);
   const email = obtenerValor(body.email) || null;
 
   const errors: string[] = [];
@@ -32,6 +32,7 @@ export function parseAlumnoBody(body: unknown): ParseAlumnoResult {
   if (!nombre) errors.push(`Nombre: ${REQUERIDO}`);
   if (!apellido) errors.push(`Apellido: ${REQUERIDO}`);
   if (!nroDocumento) errors.push(`Nro. de documento: ${REQUERIDO}`);
+  if (!telefono) errors.push(`Teléfono: ${REQUERIDO}`);
 
   if (email && !email.includes("@")) {
     errors.push(`Email: ${FORMATO_INVALIDO}`);

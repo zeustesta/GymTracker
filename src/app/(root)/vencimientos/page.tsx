@@ -153,7 +153,7 @@ export default function VencimientosPage() {
               render: (item) => <PersonaCell nombre={item.nombre} apellido={item.apellido} detalle={item.nroDocumento} />,
             },
             { accessor: 'planNombre', title: 'Plan', render: (item) => item.planNombre ?? '—' },
-            { accessor: 'telefono', title: 'Teléfono', render: (item) => item.telefono ?? '—' },
+            { accessor: 'telefono', title: 'Teléfono', render: (item) => item.telefono || '—' },
             { accessor: 'ultimoPago', title: 'Último pago', render: (item) => (item.ultimoPago ? formatFecha(item.ultimoPago) : '—') },
             {
               accessor: 'vence',
