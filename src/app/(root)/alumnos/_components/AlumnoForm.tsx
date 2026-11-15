@@ -10,9 +10,9 @@ import { marcarDesactualizadas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { REQUERIDO } from "@/lib/validationMessages";
 import { AlumnoService } from "@/services/AlumnoService";
-import type { AlumnoRequestDTO, AlumnoRowDTO } from "@/types/Alumno";
+import { OBSERVACIONES_MAX, type AlumnoRequestDTO, type AlumnoRowDTO } from "@/types/Alumno";
 import { SwitchActivo } from "@/components/Forms/SwitchActivo";
-import { Button, Grid, GridCol, TextInput } from "@mantine/core";
+import { Button, Grid, GridCol, Textarea, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconDeviceFloppy, IconUsers, IconX } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +24,7 @@ interface FormValues {
   nroDocumento: string;
   telefono: string;
   email: string;
+  observaciones: string;
   activo: boolean;
   /** Id del plan como texto (es lo que maneja el combo). */
   planId: string | null;
@@ -35,6 +36,7 @@ const INITIAL: FormValues = {
   nroDocumento: '',
   telefono: '',
   email: '',
+  observaciones: '',
   activo: true,
   planId: null,
 };
@@ -47,6 +49,7 @@ function aFormValues(alumno: AlumnoRowDTO): FormValues {
     nroDocumento: alumno.nroDocumento,
     telefono: alumno.telefono,
     email: alumno.email ?? '',
+    observaciones: alumno.observaciones ?? '',
     activo: alumno.activo,
     planId: alumno.planId === null ? null : String(alumno.planId),
   };
@@ -60,6 +63,7 @@ function aRequest(values: FormValues): AlumnoRequestDTO {
     nroDocumento: values.nroDocumento.trim(),
     telefono: values.telefono.trim(),
     email: values.email.trim() || null,
+    observaciones: values.observaciones.trim() || null,
     activo: values.activo,
     planId: values.planId === null ? null : Number(values.planId),
   };
@@ -165,6 +169,18 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
         </GridCol>
         <GridCol span={{ base: 12, sm: 4 }}>
           <SwitchActivo {...form.getInputProps('activo', { type: 'checkbox' })} />
+        </GridCol>
+        <GridCol span={12}>
+          {/* 8 filas = ~200px; crece con el texto hasta 16 filas y despues scrollea. */}
+          <Textarea
+            label="Observaciones"
+            placeholder="Lesiones, horarios, indicaciones, etc."
+            autosize
+            minRows={8}
+            maxRows={16}
+            maxLength={OBSERVACIONES_MAX}
+            {...form.getInputProps('observaciones')}
+          />
         </GridCol>
       </Grid>
     </ABMLayout>

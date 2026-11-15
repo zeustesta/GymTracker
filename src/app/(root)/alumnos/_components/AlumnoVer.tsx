@@ -67,6 +67,9 @@ export default function AlumnoVer({ id }: { id: number }) {
             </Badge>
           </FichaCampo>
         </SimpleGrid>
+        <SimpleGrid cols={1} mt="md">
+          <FichaCampo label="Observaciones">{alumno.observaciones}</FichaCampo>
+        </SimpleGrid>
       </Card>
     </BaseLayout>
   );

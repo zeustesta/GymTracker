@@ -8,15 +8,17 @@ datasource db {
 }
 
 model Alumno {
-  id           Int      @id @default(autoincrement())
-  nombre       String
-  apellido     String
-  nroDocumento String   @unique @map("nro_documento")
-  telefono     String
-  email        String?  @unique
-  activo       Boolean  @default(true)
-  createdOn    DateTime @default(now()) @map("created_on") @db.Timestamptz
-  updatedOn    DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  apellido      String
+  nroDocumento  String   @unique @map("nro_documento")
+  telefono      String
+  email         String?  @unique
+  /// Notas libres sobre el alumno (lesiones, horarios, etc.).
+  observaciones String?
+  activo        Boolean  @default(true)
+  createdOn     DateTime @default(now()) @map("created_on") @db.Timestamptz
+  updatedOn     DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
 
   planes AlumnoPlan[]
   pagos  Pago[]
@@ -134,8 +136,8 @@ model User {
   createdOn     DateTime   @default(now()) @map("created_on") @db.Timestamptz
   updatedOn     DateTime   @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
 
-  accounts Account[]
-  sessions Session[]
+  accounts      Account[]
+  sessions      Session[]
   /// Pagos que anulo este usuario.
   pagosAnulados Pago[]
 
