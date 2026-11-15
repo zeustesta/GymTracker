@@ -16,6 +16,9 @@ export const DIAS_SEMANA = [
 
 export type DiaSemana = (typeof DIAS_SEMANA)[number]["value"];
 
+/** Tope de semanas por rutina (lo valida la API). */
+export const RUTINA_MAX_SEMANAS = 12;
+
 /** Bloques de cada dia. Fijos por ahora; si se quieren editables, se cambia aca. */
 export const BLOQUES_RUTINA = [
   { value: "ACTIVACION", label: "Activación", detalle: "Movilidad y preparación" },
