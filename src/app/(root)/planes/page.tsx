@@ -12,7 +12,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
 import { AccionVer } from "@/components/Tables/AccionVer";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { useState } from "react";
 
 const PAGE_SIZE = 25;

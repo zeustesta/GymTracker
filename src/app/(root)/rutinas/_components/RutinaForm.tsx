@@ -15,7 +15,9 @@ import { Accordion, Button, Card, Grid, GridCol, TextInput } from "@mantine/core
 import { DateInput } from "@mantine/dates";
 import { useForm, type FormErrors } from "@mantine/form";
 import { IconCalendarEvent, IconClipboardList, IconDeviceFloppy, IconFileExport, IconPlus, IconX } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
+import { useNavegacion } from "@/lib/useNavegacion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RutinaSemanaPanel } from "./RutinaSemanaPanel";
@@ -61,6 +63,7 @@ export function RutinaForm({ id }: { id?: number }) {
 
 function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormValues }) {
   const router = useRouter();
+  const navegacion = useNavegacion();
   const queryClient = useQueryClient();
   const esEdicion = id !== undefined;
   const { exportar: descargarPdf, exportando } = useExportarRutinaPdf();
@@ -70,7 +73,9 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
     validate: validarRutina,
   });
 
-  const mutation = useMutation({
+  // unaVez: al guardar navega a la ficha; hasta que cambia la pagina no se puede volver a enviar.
+  const mutation = useMutacionUnica({
+    unaVez: true,
     mutationFn: (rutina: RutinaRequestDTO) => (esEdicion ? RutinaService.Update(id, rutina) : RutinaService.Create(rutina)),
     onSuccess: (rutina) => {
       marcarDesactualizadas(queryClient, [queryKeys.rutinas.all()]);
@@ -138,13 +143,13 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
         icon={IconClipboardList}
         buttons={
           <>
-            <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
+            <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={navegacion.back}>
               Cancelar
             </Button>
             <Button variant="default" leftSection={<IconFileExport size={16} />} type="button" onClick={exportar} loading={exportando}>
               Exportar
             </Button>
-            <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>
+            <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending || mutation.isSuccess}>
               Guardar
             </Button>
           </>

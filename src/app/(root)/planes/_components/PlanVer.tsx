@@ -13,7 +13,7 @@ import { PlanService } from "@/services/PlanService";
 import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconListDetails, IconPencil } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 
 export function PlanVer({ id }: { id: number }) {
   const queryClient = useQueryClient();

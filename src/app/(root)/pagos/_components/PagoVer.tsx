@@ -15,7 +15,7 @@ import { Alert, Anchor, Badge, Button, Card, SimpleGrid, Stack, Text } from "@ma
 import { IconBan, IconCash, IconPencil } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { useState } from "react";
 import { AnularPagoModal } from "./AnularPagoModal";
 

@@ -42,7 +42,7 @@ import {
 } from "@mantine/core";
 import { IconClipboardList, IconFileExport, IconPencil, IconPlayerPlay, IconTrash } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EliminarRutinaModal } from "./EliminarRutinaModal";

@@ -12,7 +12,7 @@ import { equipamientoLabel, grupoMuscularLabel, type EjercicioRowDTO } from "@/t
 import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconBarbell, IconPencil, IconTrash } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EliminarEjercicioModal } from "./EliminarEjercicioModal";

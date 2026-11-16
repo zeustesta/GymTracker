@@ -6,7 +6,8 @@ import { RutinaService } from "@/services/RutinaService";
 import type { RutinaRowDTO } from "@/types/Rutina";
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
 
 interface EliminarRutinaModalProps {
   /** `null` = cerrado. */
@@ -20,7 +21,7 @@ interface EliminarRutinaModalProps {
 export function EliminarRutinaModal({ rutina, onClose, onEliminado }: EliminarRutinaModalProps) {
   const queryClient = useQueryClient();
 
-  const mutation = useMutation({
+  const mutation = useMutacionUnica({
     mutationFn: (id: number) => RutinaService.Delete(id),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: queryKeys.rutinas.detail(id) });

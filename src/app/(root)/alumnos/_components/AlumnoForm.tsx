@@ -16,7 +16,9 @@ import { SwitchActivo } from "@/components/Forms/SwitchActivo";
 import { Button, Grid, GridCol, Textarea, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconDeviceFloppy, IconUsers, IconX } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
+import { useNavegacion } from "@/lib/useNavegacion";
 import { useRouter } from "next/navigation";
 
 interface FormValues {
@@ -103,6 +105,7 @@ export function AlumnoForm({ id }: { id?: number }) {
 function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const navegacion = useNavegacion();
   const esEdicion = id !== undefined;
 
   const form = useForm<FormValues>({
@@ -115,7 +118,9 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
     },
   });
 
-  const mutation = useMutation({
+  // unaVez: al guardar navega a la ficha; hasta que cambia la pagina no se puede volver a enviar.
+  const mutation = useMutacionUnica({
+    unaVez: true,
     mutationFn: (alumno: AlumnoRequestDTO) =>
       esEdicion ? AlumnoService.Update(id, alumno) : AlumnoService.Create(alumno),
     onSuccess: (alumno) => {
@@ -135,10 +140,10 @@ function AlumnoFormEditor({ id, initial }: { id?: number; initial: FormValues })
       onSubmit={form.onSubmit((values) => mutation.mutate(aRequest(values)))}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={navegacion.back}>
             Cancelar
           </Button>
-          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>
+          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending || mutation.isSuccess}>
             Guardar
           </Button>
         </>

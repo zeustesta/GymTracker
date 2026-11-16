@@ -8,7 +8,7 @@ import "dayjs/locale/es";
 import { signOut, useSession } from "next-auth/react";
 import { Routes } from "@/config/routes";
 import { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { usePathname } from "next/navigation";
 import classes from "./AppShell.module.css";
 

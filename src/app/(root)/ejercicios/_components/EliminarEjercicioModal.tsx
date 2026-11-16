@@ -6,7 +6,8 @@ import { EjercicioService } from "@/services/EjercicioService";
 import type { EjercicioRowDTO } from "@/types/Ejercicio";
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { IconTrash } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
 
 interface EliminarEjercicioModalProps {
   /** `null` = cerrado. */
@@ -20,7 +21,7 @@ interface EliminarEjercicioModalProps {
 export function EliminarEjercicioModal({ ejercicio, onClose, onEliminado }: EliminarEjercicioModalProps) {
   const queryClient = useQueryClient();
 
-  const mutation = useMutation({
+  const mutation = useMutacionUnica({
     mutationFn: (id: number) => EjercicioService.Delete(id),
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: queryKeys.ejercicios.detail(id) });

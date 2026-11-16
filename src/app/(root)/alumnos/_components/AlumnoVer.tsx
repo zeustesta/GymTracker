@@ -14,7 +14,7 @@ import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconCashPlus, IconPencil, IconUsers } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 
 export default function AlumnoVer({ id }: { id: number }) {
   const { data: session } = useSession();
