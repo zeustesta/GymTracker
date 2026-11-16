@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prismaClient";
 import {
   leerUsuarioId,
   parseUsuarioBody,
+  sinAdminGlobal,
   USUARIO_NO_EXISTE,
   usuarioSelect,
   usuarioToDto,
@@ -16,7 +17,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
   return withHandler(async (session) => {
     requireAdmin(session);
     const id = await leerUsuarioId(params);
-    const row = await prisma.user.findUnique({ where: { id }, select: usuarioSelect });
+    const row = await prisma.user.findFirst({ where: { id, ...sinAdminGlobal() }, select: usuarioSelect });
     if (!row) throw new ApiError(404, [USUARIO_NO_EXISTE]);
     return NextResponse.json(usuarioToDto(row));
   });
@@ -33,6 +34,9 @@ export async function PUT(req: NextRequest, { params }: Params) {
         return NextResponse.json({ Errors: parsed.errors }, { status: 400 });
       }
       validarCambioPropio(id, session.userId, parsed.data);
+      // El administrador global no se puede modificar desde la app: para la API no existe.
+      const existe = await prisma.user.findFirst({ where: { id, ...sinAdminGlobal() }, select: { id: true } });
+      if (!existe) throw new ApiError(404, [USUARIO_NO_EXISTE]);
 
       const { name, rol, activo } = parsed.data;
       const row = await prisma.user.update({

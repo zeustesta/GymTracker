@@ -39,4 +39,8 @@ export const Routes = {
   UsuariosNuevo: "/usuarios/nuevo",
   UsuarioVer: (id: string) => `/usuarios/${id}`,
   UsuarioEditar: (id: string) => `/usuarios/${id}/editar`,
+
+  /** Solo el administrador global (ver ADMIN_GLOBAL_PATHS en src/proxy.ts). */
+  Logs: "/logs",
+  LogVer: (id: number) => `/logs/${id}`,
 } as const;

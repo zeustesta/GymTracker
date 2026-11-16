@@ -7,6 +7,8 @@ declare module "next-auth" {
       id: string;
       rol: RolUsuario;
       isAdmin: boolean;
+      /** Administrador global (ADMIN_EMAIL): ademas ve los logs de errores. */
+      adminGlobal: boolean;
     } & DefaultSession["user"];
   }
 }
@@ -14,5 +16,6 @@ declare module "next-auth" {
 declare module "@auth/core/jwt" {
   interface JWT {
     rol?: RolUsuario;
+    adminGlobal?: boolean;
   }
 }

@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
+import { esAdminGlobal } from "@/lib/adminGlobal";
 import { prisma } from "@/lib/prismaClient";
 import type { RolUsuario } from "@/types/Usuario";
 
@@ -74,7 +75,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // Devolver `null` borra la sesion.
       const rol = token.sub ? await rolHabilitado(token.sub) : null;
       if (!rol) return null;
-      token.rol = rol;
+      // El administrador global (ADMIN_EMAIL) es administrador aunque en la base figure otro rol.
+      token.adminGlobal = esAdminGlobal(token.email);
+      token.rol = token.adminGlobal ? "ADMINISTRADOR" : rol;
       return token;
     },
     async session({ session, token }) {
@@ -82,6 +85,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (session.user) {
         session.user.rol = token.rol ?? "PROFESOR";
         session.user.isAdmin = token.rol === "ADMINISTRADOR";
+        session.user.adminGlobal = !!token.adminGlobal;
       }
       return session;
     },

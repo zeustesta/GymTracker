@@ -1,4 +1,5 @@
 import type { Prisma } from "@/generated/prisma/client";
+import { emailAdminGlobal } from "@/lib/adminGlobal";
 import { ApiError } from "@/lib/authz";
 import { prisma } from "@/lib/prismaClient";
 import { FORMATO_INVALIDO, REQUERIDO } from "@/lib/validationMessages";
@@ -38,6 +39,15 @@ export async function leerUsuarioId(params: Promise<{ id: string }>): Promise<st
   const { id } = await params;
   if (!UUID.test(id)) throw new ApiError(404, [USUARIO_NO_EXISTE]);
   return id;
+}
+
+/**
+ * Excluye al administrador global (ADMIN_EMAIL): no aparece en Usuarios ni se puede
+ * consultar o modificar desde ahi, asi nadie le quita permisos desde la app.
+ */
+export function sinAdminGlobal(): Prisma.UserWhereInput {
+  const email = emailAdminGlobal();
+  return email ? { NOT: { email: { equals: email, mode: "insensitive" } } } : {};
 }
 
 export interface UsuarioInput {
