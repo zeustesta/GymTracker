@@ -1,6 +1,7 @@
 import { Box, Card } from "@mantine/core";
 import type { DataTableProps } from "mantine-datatable";
 import { ReactNode } from "react";
+import { TablaSkeleton } from "../Layouts/Skeletons";
 import classes from "./TableCard.module.css";
 
 /**
@@ -20,10 +21,17 @@ interface TableCardProps {
   /** Buscador y filtros, arriba de la tabla. */
   filters?: ReactNode;
   children: ReactNode;
+  /**
+   * Primera carga (`query.isLoading`): muestra filas esqueleto en lugar de la tabla. Las
+   * cargas siguientes (paginar, filtrar) las indica la tabla con `fetching`, sin tapar los datos.
+   */
+  loading?: boolean;
+  /** Columnas del esqueleto (las de la tabla). */
+  columnas?: number;
 }
 
 /** Tarjeta blanca con los filtros arriba y la tabla abajo, como en el diseño de referencia. */
-export function TableCard({ filters, children }: TableCardProps) {
+export function TableCard({ filters, children, loading, columnas = 5 }: TableCardProps) {
   return (
     <Card padding={0}>
       {filters ? (
@@ -31,7 +39,7 @@ export function TableCard({ filters, children }: TableCardProps) {
           {filters}
         </Box>
       ) : null}
-      {children}
+      {loading ? <TablaSkeleton columnas={columnas} /> : children}
     </Card>
   );
 }

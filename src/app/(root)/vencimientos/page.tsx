@@ -73,7 +73,6 @@ export default function VencimientosPage() {
       description="Estado de la cuota mensual de cada alumno activo, según su último pago."
       icon={IconCalendarDue}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los vencimientos." : undefined}
     >
       <SimpleGrid cols={{ base: 2, lg: 4 }} spacing="md">
@@ -91,7 +90,7 @@ export default function VencimientosPage() {
         ))}
       </SimpleGrid>
 
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={7}
         filters={
           <Group align="end">
             <TextInput

@@ -40,7 +40,6 @@ export default function UsuariosPage() {
       description="Quién puede ingresar al sistema y con qué rol."
       icon={IconUserShield}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los usuarios." : undefined}
       buttons={
         <Button component={Link} href={Routes.UsuariosNuevo} leftSection={<IconPlus size={16} />}>
@@ -48,7 +47,7 @@ export default function UsuariosPage() {
         </Button>
       }
     >
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={5}
         filters={
           <Group align="end">
             <TextInput

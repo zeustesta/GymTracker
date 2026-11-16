@@ -1,15 +1,17 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FichaSkeleton } from "@/components/Layouts/Skeletons";
 import { FichaCampo } from "@/components/Layouts/FichaCampo";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
+import { buscarEnListas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { EjercicioService } from "@/services/EjercicioService";
-import { equipamientoLabel, grupoMuscularLabel } from "@/types/Ejercicio";
+import { equipamientoLabel, grupoMuscularLabel, type EjercicioRowDTO } from "@/types/Ejercicio";
 import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconBarbell, IconPencil, IconTrash } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -19,9 +21,12 @@ export function EjercicioVer({ id }: { id: number }) {
   const router = useRouter();
   const [eliminando, setEliminando] = useState(false);
 
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.ejercicios.detail(id),
     queryFn: () => EjercicioService.GetById(id),
+    // Se muestra enseguida lo que trajo la grilla; la ficha se actualiza cuando llega.
+    placeholderData: () => buscarEnListas<EjercicioRowDTO>(queryClient, queryKeys.ejercicios.all(), id),
   });
 
   if (!query.data) {
@@ -31,6 +36,8 @@ export function EjercicioVer({ id }: { id: number }) {
         title="Ejercicio"
         icon={IconBarbell}
         loading={query.isLoading}
+        skeleton={<FichaSkeleton campos={4} textoLargo />}
+        skeletonTitle
         error={query.isError ? (noExiste ? "El ejercicio no existe." : "No se pudo cargar el ejercicio.") : undefined}
       />
     );

@@ -71,7 +71,6 @@ export default function PagosPage() {
       description="Movimientos registrados y período que cubre cada cuota."
       icon={IconCash}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los pagos." : undefined}
       buttons={
         gestiona ? (
@@ -81,7 +80,7 @@ export default function PagosPage() {
         ) : undefined
       }
     >
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={9}
         filters={
           <Group align="end">
             <TextInput

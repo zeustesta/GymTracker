@@ -1,13 +1,23 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FichaSkeleton, SeccionesSkeleton } from "@/components/Layouts/Skeletons";
 import { FichaCampo } from "@/components/Layouts/FichaCampo";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { formatFecha } from "@/lib/formato";
+import { buscarEnListas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { RutinaService } from "@/services/RutinaService";
-import { BLOQUES_RUTINA, COLOR_BLOQUE, DIAS_SEMANA, type RutinaBloqueDTO, type RutinaDiaDTO } from "@/types/Rutina";
+import {
+  BLOQUES_RUTINA,
+  COLOR_BLOQUE,
+  DIAS_SEMANA,
+  type RutinaBloqueDTO,
+  type RutinaDiaDTO,
+  type RutinaRowDTO,
+  type RutinaSemanaDTO,
+} from "@/types/Rutina";
 import {
   Accordion,
   AccordionControl,
@@ -21,6 +31,7 @@ import {
   Group,
   Paper,
   SimpleGrid,
+  Skeleton,
   Stack,
   Tabs,
   TabsList,
@@ -30,7 +41,7 @@ import {
   ThemeIcon,
 } from "@mantine/core";
 import { IconClipboardList, IconFileExport, IconPencil, IconPlayerPlay, IconTrash } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -47,28 +58,35 @@ export function RutinaVer({ id }: { id: number }) {
   const [eliminando, setEliminando] = useState(false);
   const { exportar, exportando } = useExportarRutinaPdf();
 
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.rutinas.detail(id),
     queryFn: () => RutinaService.GetById(id),
   });
 
-  if (!query.data) {
+  // La fila de la grilla no trae las semanas, pero alcanza para el encabezado y los datos
+  // generales: se muestran enseguida y las semanas quedan como esqueleto hasta que llegan.
+  const rutina = query.data;
+  const fila: RutinaRowDTO | undefined =
+    rutina ?? (query.isLoading ? buscarEnListas<RutinaRowDTO>(queryClient, queryKeys.rutinas.all(), id) : undefined);
+
+  if (!fila) {
     const noExiste = query.error instanceof HttpError && query.error.status === 404;
     return (
       <BaseLayout
         title="Rutina"
         icon={IconClipboardList}
         loading={query.isLoading}
+        skeleton={<><FichaSkeleton campos={4} /><SeccionesSkeleton cantidad={4} /></>}
+        skeletonTitle
         error={query.isError ? (noExiste ? "La rutina no existe." : "No se pudo cargar la rutina.") : undefined}
       />
     );
   }
 
-  const rutina = query.data;
-
   return (
     <BaseLayout
-      title={rutina.nombre}
+      title={fila.nombre}
       icon={IconClipboardList}
       buttons={
         <>
@@ -79,18 +97,19 @@ export function RutinaVer({ id }: { id: number }) {
             variant="default"
             leftSection={<IconFileExport size={16} />}
             loading={exportando}
-            onClick={() => exportar({ ...rutina, alumno: `${rutina.alumnoApellido}, ${rutina.alumnoNombre}` })}
+            disabled={!rutina}
+            onClick={() => rutina && exportar({ ...rutina, alumno: `${rutina.alumnoApellido}, ${rutina.alumnoNombre}` })}
           >
             Exportar
           </Button>
-          <Button component={Link} href={Routes.RutinaEditar(rutina.id)} leftSection={<IconPencil size={16} />}>
+          <Button component={Link} href={Routes.RutinaEditar(fila.id)} leftSection={<IconPencil size={16} />}>
             Modificar
           </Button>
         </>
       }
     >
       <EliminarRutinaModal
-        rutina={eliminando ? rutina : null}
+        rutina={eliminando ? fila : null}
         onClose={() => setEliminando(false)}
         onEliminado={() => router.replace(Routes.Rutinas)}
       />
@@ -98,73 +117,82 @@ export function RutinaVer({ id }: { id: number }) {
       <Card>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>
           <FichaCampo label="Alumno">
-            <Anchor component={Link} href={Routes.AlumnoVer(rutina.alumnoId)}>
-              {rutina.alumnoApellido}, {rutina.alumnoNombre}
+            <Anchor component={Link} href={Routes.AlumnoVer(fila.alumnoId)}>
+              {fila.alumnoApellido}, {fila.alumnoNombre}
             </Anchor>
-            <Text size="sm" c="var(--app-text-muted)">{rutina.alumnoDocumento}</Text>
+            <Text size="sm" c="var(--app-text-muted)">{fila.alumnoDocumento}</Text>
           </FichaCampo>
-          <FichaCampo label="Fecha de inicio">{formatFecha(rutina.fechaInicio)}</FichaCampo>
-          <FichaCampo label="Objetivo">{rutina.objetivo}</FichaCampo>
-          <FichaCampo label="Duración">{rutina.cantidadSemanas === 1 ? '1 semana' : `${rutina.cantidadSemanas} semanas`}</FichaCampo>
+          <FichaCampo label="Fecha de inicio">{formatFecha(fila.fechaInicio)}</FichaCampo>
+          <FichaCampo label="Objetivo">
+            {rutina ? rutina.objetivo : <Skeleton height={14} width="60%" radius="sm" mt={4} />}
+          </FichaCampo>
+          <FichaCampo label="Duración">{fila.cantidadSemanas === 1 ? '1 semana' : `${fila.cantidadSemanas} semanas`}</FichaCampo>
         </SimpleGrid>
       </Card>
 
-      <Accordion
-        multiple
-        variant="separated"
-        defaultValue={rutina.semanas.length > 0 ? [String(rutina.semanas[0].numero)] : []}
-        styles={{
-          item: {
-            backgroundColor: 'var(--app-surface)',
-            border: '1px solid var(--app-border)',
-            borderRadius: 'var(--mantine-radius-lg)',
-            boxShadow: 'var(--mantine-shadow-xs)',
-          },
-        }}
-      >
-        {rutina.semanas.map((semana) => {
-          const cantidad = semana.dias.reduce((total, dia) => total + contarDia(dia), 0);
-          // Arranca en el primer dia con algo cargado.
-          const primerDia = semana.dias.find((dia) => contarDia(dia) > 0 || dia.notas) ?? semana.dias[0];
-
-          return (
-            <AccordionItem key={semana.numero} value={String(semana.numero)}>
-              <AccordionControl>
-                <Group gap="sm">
-                  <Text fw={700} c="var(--app-text-strong)">Semana {semana.numero}</Text>
-                  <Badge color="gray">{cantidad === 1 ? '1 ejercicio' : `${cantidad} ejercicios`}</Badge>
-                </Group>
-              </AccordionControl>
-
-              <AccordionPanel>
-                <Tabs defaultValue={primerDia?.dia} variant="outline">
-                  <TabsList>
-                    {semana.dias.map((dia) => {
-                      const cantidadDia = contarDia(dia);
-                      return (
-                        <TabsTab
-                          key={dia.dia}
-                          value={dia.dia}
-                          rightSection={cantidadDia > 0 ? <Badge size="xs" circle>{cantidadDia}</Badge> : null}
-                        >
-                          {DIAS_SEMANA.find((d) => d.value === dia.dia)?.label ?? dia.dia}
-                        </TabsTab>
-                      );
-                    })}
-                  </TabsList>
-
-                  {semana.dias.map((dia) => (
-                    <TabsPanel key={dia.dia} value={dia.dia} pt="md">
-                      <DiaVista dia={dia} />
-                    </TabsPanel>
-                  ))}
-                </Tabs>
-              </AccordionPanel>
-            </AccordionItem>
-          );
-        })}
-      </Accordion>
+      {rutina ? <SemanasVista semanas={rutina.semanas} /> : <SeccionesSkeleton cantidad={fila.cantidadSemanas} />}
     </BaseLayout>
+  );
+}
+
+/** Una seccion desplegable por semana (arranca abierta la primera) y una solapa por dia. */
+function SemanasVista({ semanas }: { semanas: RutinaSemanaDTO[] }) {
+  return (
+    <Accordion
+      multiple
+      variant="separated"
+      defaultValue={semanas.length > 0 ? [String(semanas[0].numero)] : []}
+      styles={{
+        item: {
+          backgroundColor: 'var(--app-surface)',
+          border: '1px solid var(--app-border)',
+          borderRadius: 'var(--mantine-radius-lg)',
+          boxShadow: 'var(--mantine-shadow-xs)',
+        },
+      }}
+    >
+      {semanas.map((semana) => {
+        const cantidad = semana.dias.reduce((total, dia) => total + contarDia(dia), 0);
+        // Arranca en el primer dia con algo cargado.
+        const primerDia = semana.dias.find((dia) => contarDia(dia) > 0 || dia.notas) ?? semana.dias[0];
+
+        return (
+          <AccordionItem key={semana.numero} value={String(semana.numero)}>
+            <AccordionControl>
+              <Group gap="sm">
+                <Text fw={700} c="var(--app-text-strong)">Semana {semana.numero}</Text>
+                <Badge color="gray">{cantidad === 1 ? '1 ejercicio' : `${cantidad} ejercicios`}</Badge>
+              </Group>
+            </AccordionControl>
+
+            <AccordionPanel>
+              <Tabs defaultValue={primerDia?.dia} variant="outline">
+                <TabsList>
+                  {semana.dias.map((dia) => {
+                    const cantidadDia = contarDia(dia);
+                    return (
+                      <TabsTab
+                        key={dia.dia}
+                        value={dia.dia}
+                        rightSection={cantidadDia > 0 ? <Badge size="xs" circle>{cantidadDia}</Badge> : null}
+                      >
+                        {DIAS_SEMANA.find((d) => d.value === dia.dia)?.label ?? dia.dia}
+                      </TabsTab>
+                    );
+                  })}
+                </TabsList>
+
+                {semana.dias.map((dia) => (
+                  <TabsPanel key={dia.dia} value={dia.dia} pt="md">
+                    <DiaVista dia={dia} />
+                  </TabsPanel>
+                ))}
+              </Tabs>
+            </AccordionPanel>
+          </AccordionItem>
+        );
+      })}
+    </Accordion>
   );
 }
 

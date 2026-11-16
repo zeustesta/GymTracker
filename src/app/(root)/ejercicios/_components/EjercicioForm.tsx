@@ -3,6 +3,7 @@
 import { SwitchActivo } from "@/components/Forms/SwitchActivo";
 import { ABMLayout } from "@/components/Layouts/ABMLayout";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FormSkeleton } from "@/components/Layouts/Skeletons";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { notifyError, notifySuccess } from "@/lib/notify";
@@ -61,6 +62,7 @@ export function EjercicioForm({ id }: { id?: number }) {
         title="Modificar Ejercicio"
         icon={IconBarbell}
         loading={query.isLoading}
+        skeleton={<FormSkeleton campos={[{ base: 12, sm: 6 }, { base: 12, sm: 6 }, { base: 12, sm: 6 }, { base: 12, sm: 6 }]} textarea />}
         error={query.isError ? (noExiste ? "El ejercicio no existe." : "No se pudo cargar el ejercicio.") : undefined}
       />
     );
