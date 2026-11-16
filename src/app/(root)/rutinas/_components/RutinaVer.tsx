@@ -7,7 +7,7 @@ import { HttpError } from "@/lib/apiFetch";
 import { formatFecha } from "@/lib/formato";
 import { queryKeys } from "@/lib/queryKeys";
 import { RutinaService } from "@/services/RutinaService";
-import { BLOQUES_RUTINA, COLOR_BLOQUE, DIAS_SEMANA, type RutinaBloqueDTO, type RutinaDiaDTO, type RutinaRequestDTO } from "@/types/Rutina";
+import { BLOQUES_RUTINA, COLOR_BLOQUE, DIAS_SEMANA, type RutinaBloqueDTO, type RutinaDiaDTO } from "@/types/Rutina";
 import {
   Accordion,
   AccordionControl,
@@ -35,8 +35,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EliminarRutinaModal } from "./EliminarRutinaModal";
-import { ExportarRutinaModal } from "./ExportarRutinaModal";
-import { etiquetarSuperseries, rutinaARequest } from "./rutinaFormValues";
+import { etiquetarSuperseries } from "./rutinaFormValues";
+import { useExportarRutinaPdf } from "./useExportarRutinaPdf";
 
 const BORDE = '1px solid var(--app-border-soft)';
 
@@ -45,7 +45,7 @@ const contarDia = (dia: RutinaDiaDTO) => dia.bloques.reduce((total, bloque) => t
 export function RutinaVer({ id }: { id: number }) {
   const router = useRouter();
   const [eliminando, setEliminando] = useState(false);
-  const [exportando, setExportando] = useState<RutinaRequestDTO | null>(null);
+  const { exportar, exportando } = useExportarRutinaPdf();
 
   const query = useQuery({
     queryKey: queryKeys.rutinas.detail(id),
@@ -75,7 +75,12 @@ export function RutinaVer({ id }: { id: number }) {
           <Button variant="light" color="red" leftSection={<IconTrash size={16} />} onClick={() => setEliminando(true)}>
             Eliminar
           </Button>
-          <Button variant="default" leftSection={<IconFileExport size={16} />} onClick={() => setExportando(rutinaARequest(rutina))}>
+          <Button
+            variant="default"
+            leftSection={<IconFileExport size={16} />}
+            loading={exportando}
+            onClick={() => exportar({ ...rutina, alumno: `${rutina.alumnoApellido}, ${rutina.alumnoNombre}` })}
+          >
             Exportar
           </Button>
           <Button component={Link} href={Routes.RutinaEditar(rutina.id)} leftSection={<IconPencil size={16} />}>
@@ -89,7 +94,6 @@ export function RutinaVer({ id }: { id: number }) {
         onClose={() => setEliminando(false)}
         onEliminado={() => router.replace(Routes.Rutinas)}
       />
-      <ExportarRutinaModal rutina={exportando} onClose={() => setExportando(null)} />
 
       <Card>
         <SimpleGrid cols={{ base: 1, sm: 2 }}>

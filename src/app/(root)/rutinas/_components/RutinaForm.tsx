@@ -8,6 +8,7 @@ import { notifyError, notifySuccess, notifyWarning } from "@/lib/notify";
 import { marcarDesactualizadas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { RutinaService } from "@/services/RutinaService";
+import type { AlumnoRowDTO } from "@/types/Alumno";
 import type { RutinaRequestDTO } from "@/types/Rutina";
 import { Accordion, Button, Card, Grid, GridCol, TextInput } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
@@ -16,8 +17,8 @@ import { IconCalendarEvent, IconClipboardList, IconDeviceFloppy, IconFileExport,
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ExportarRutinaModal } from "./ExportarRutinaModal";
 import { RutinaSemanaPanel } from "./RutinaSemanaPanel";
+import { useExportarRutinaPdf } from "./useExportarRutinaPdf";
 import { aFormValues, aRequest, contarEjerciciosSemana, copiarSemana, nuevaSemana, validarRutina, valoresIniciales, type RutinaFormValues } from "./rutinaFormValues";
 
 /** Los errores de los ejercicios pueden estar en una solapa o semana cerrada: se avisa aparte. */
@@ -29,8 +30,8 @@ function avisarErroresOcultos(errores: FormErrors) {
 
 /**
  * Alta (sin `id`) o modificacion de rutinas. En modificacion el form se monta recien con la
- * rutina cargada. "Guardar" la guarda en la API; "Exportar" (BOCETO) valida y muestra el
- * DTO que se generaria, sin guardar.
+ * rutina cargada. "Guardar" la guarda en la API; "Exportar" valida y descarga el PDF para
+ * el alumno con lo que hay en pantalla, sin guardar.
  */
 export function RutinaForm({ id }: { id?: number }) {
   const query = useQuery({
@@ -60,7 +61,7 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
   const router = useRouter();
   const queryClient = useQueryClient();
   const esEdicion = id !== undefined;
-  const [exportando, setExportando] = useState<RutinaRequestDTO | null>(null);
+  const { exportar: descargarPdf, exportando } = useExportarRutinaPdf();
 
   const form = useForm<RutinaFormValues>({
     initialValues: initial,
@@ -84,7 +85,12 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
       avisarErroresOcultos(resultado.errors);
       return;
     }
-    setExportando(aRequest(form.getValues()));
+    const rutina = aRequest(form.getValues());
+    // El form solo tiene el id del alumno: el nombre sale del catalogo que ya cargo el combo.
+    const alumno = queryClient
+      .getQueryData<AlumnoRowDTO[]>(queryKeys.alumnos.catalogo())
+      ?.find((a) => a.id === rutina.alumnoId);
+    void descargarPdf({ ...rutina, alumno: alumno ? `${alumno.apellido}, ${alumno.nombre}` : '' });
   };
 
   // Semanas desplegadas: arranca abierta la primera.
@@ -133,7 +139,7 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
             <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
               Cancelar
             </Button>
-            <Button variant="default" leftSection={<IconFileExport size={16} />} type="button" onClick={exportar}>
+            <Button variant="default" leftSection={<IconFileExport size={16} />} type="button" onClick={exportar} loading={exportando}>
               Exportar
             </Button>
             <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>
@@ -196,8 +202,6 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
           Agregar semana
         </Button>
       </BaseLayout>
-
-      <ExportarRutinaModal rutina={exportando} onClose={() => setExportando(null)} />
     </form>
   );
 }

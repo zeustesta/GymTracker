@@ -209,12 +209,6 @@ export function aFormValues(rutina: RutinaDTO): RutinaFormValues {
   };
 }
 
-/** Rutina guardada -> los datos que se exportan (los mismos que se envian al guardar). */
-export function rutinaARequest(rutina: RutinaDTO): RutinaRequestDTO {
-  const { nombre, alumnoId, objetivo, fechaInicio, semanas } = rutina;
-  return { nombre, alumnoId, objetivo, fechaInicio, semanas };
-}
-
 export function contarEjerciciosDia(dia: DiaFormValues): number {
   return dia.bloques.reduce((total, bloque) => total + bloque.ejercicios.length, 0);
 }
