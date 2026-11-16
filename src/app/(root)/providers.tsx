@@ -8,6 +8,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { ReactNode, useState } from "react";
+import { ReportarErrores } from "@/components/ReportarErrores";
 import { crearQueryClient } from "@/lib/queryCache";
 import { cssVariablesResolver, theme } from "@/theme";
 
@@ -21,7 +22,10 @@ export default function Providers({ children, session }: { children: ReactNode; 
           {/* Sin refetchOnWindowFocus: next-auth consultaba /api/auth/session cada vez que se
               volvia a la pestaña. La API valida la sesion en cada pedido (proxy.ts y withHandler),
               asi que una sesion vencida igual se corta en la proxima accion. */}
-          <SessionProvider session={session} refetchOnWindowFocus={false}>{children}</SessionProvider>
+          <SessionProvider session={session} refetchOnWindowFocus={false}>
+            <ReportarErrores />
+            {children}
+          </SessionProvider>
         </DatesProvider>
         <Notifications position="bottom-right" />
       </MantineProvider>

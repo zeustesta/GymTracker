@@ -1,6 +1,8 @@
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/lib/auth";
+import { describirError, HEADER_METODO, HEADER_RUTA, registrarError } from "@/lib/errorLog";
 import type { RolUsuario } from "@/types/Usuario";
 
 /**
@@ -46,6 +48,8 @@ export interface RequestSession {
   email: string;
   rol: RolUsuario;
   isAdmin: boolean;
+  /** Administrador global (ADMIN_EMAIL, ver src/lib/adminGlobal.ts). */
+  adminGlobal: boolean;
 }
 
 /** Sesion de la request, o 401 si no hay usuario logueado. */
@@ -57,6 +61,7 @@ export async function requireSession(): Promise<RequestSession> {
     email: session.user.email ?? "",
     rol: session.user.rol,
     isAdmin: session.user.isAdmin,
+    adminGlobal: session.user.adminGlobal,
   };
 }
 
@@ -72,6 +77,11 @@ export function requireRol(session: RequestSession, roles: readonly RolUsuario[]
 /** Para rutas exclusivas del rol Administrador: 403 si la sesion no lo tiene. */
 export function requireAdmin(session: RequestSession): void {
   if (!session.isAdmin) throw new AuthzError(403, ["Acceso restringido a los administradores."]);
+}
+
+/** Para lo exclusivo del administrador global (logs de errores): 403 si la sesion no lo es. */
+export function requireAdminGlobal(session: RequestSession): void {
+  if (!session.adminGlobal) throw new AuthzError(403, ["Acceso restringido."]);
 }
 
 interface HandlerErrors {
@@ -98,14 +108,15 @@ function isForeignKeyViolation(error: Prisma.PrismaClientKnownRequestError): boo
  * Envuelve un route handler: exige sesion (401 si no hay), ejecuta `fn` con la
  * sesion resuelta y convierte los errores conocidos (ApiError y los de Prisma
  * indicados en `errors`) en `{ Errors: [...] }` con el status correcto.
- * Cualquier otro error se relanza y Next responde 500.
+ * Cualquier otro error se registra en los logs de errores y se relanza: Next responde 500.
  */
 export async function withHandler(
   fn: (session: RequestSession) => Promise<NextResponse>,
   errors: HandlerErrors = {},
 ): Promise<NextResponse> {
+  let session: RequestSession | null = null;
   try {
-    const session = await requireSession();
+    session = await requireSession();
     return await fn(session);
   } catch (error) {
     if (error instanceof ApiError) {
@@ -123,6 +134,23 @@ export async function withHandler(
         return NextResponse.json({ Errors: [errors.unique] }, { status: 409 });
       }
     }
+    await registrarErrorApi(error, session);
     throw error;
   }
+}
+
+/** Registra un 500 con la peticion que lo causo (metodo y ruta los agrega src/proxy.ts). */
+async function registrarErrorApi(error: unknown, session: RequestSession | null): Promise<void> {
+  const h = await headers().catch(() => null);
+  const { mensaje, stack } = describirError(error);
+  await registrarError({
+    origen: "API",
+    mensaje,
+    stack,
+    metodo: h?.get(HEADER_METODO),
+    ruta: h?.get(HEADER_RUTA),
+    status: 500,
+    usuarioEmail: session?.email,
+    navegador: h?.get("user-agent"),
+  });
 }

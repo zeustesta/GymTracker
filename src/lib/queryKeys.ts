@@ -44,4 +44,9 @@ export const queryKeys = {
   vencimientos: {
     all: () => ["vencimientos"] as const,
   },
+  logs: {
+    all: () => ["logs"] as const,
+    detail: (id: number) => ["logs", id] as const,
+    list: (params: Record<string, unknown>) => ["logs", "list", params] as const,
+  },
 };

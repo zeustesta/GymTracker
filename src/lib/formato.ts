@@ -40,6 +40,22 @@ export function formatFecha(iso: string): string {
   return `${dia}/${mes}/${anio}`;
 }
 
+const FORMATO_FECHA_HORA = new Intl.DateTimeFormat("es-AR", {
+  timeZone: "America/Argentina/Buenos_Aires",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+
+/** Momento con hora (ISO completo, ej. `createdOn`) -> "DD/MM/YYYY, HH:MM:SS" en hora argentina. */
+export function formatFechaHora(iso: string): string {
+  return FORMATO_FECHA_HORA.format(new Date(iso));
+}
+
 export function formatMonto(monto: number): string {
   return FORMATO_ARS.format(monto);
 }

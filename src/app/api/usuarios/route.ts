@@ -4,6 +4,7 @@ import { pagedResponse, parsePageParams } from "@/lib/pagination";
 import { prisma } from "@/lib/prismaClient";
 import {
   parseUsuarioBody,
+  sinAdminGlobal,
   USUARIO_DUPLICADO,
   usuarioSelect,
   usuarioToDto,
@@ -26,7 +27,7 @@ function filtros(sp: URLSearchParams): Prisma.UserWhereInput {
   if (rol === "ADMINISTRADOR" || rol === "PROFESOR") and.push({ rol });
   const activo = sp.get("activo");
   if (activo === "true" || activo === "false") and.push({ activo: activo === "true" });
-  return { AND: and };
+  return { AND: [...and, sinAdminGlobal()] };
 }
 
 export async function GET(req: NextRequest) {

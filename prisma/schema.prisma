@@ -266,3 +266,34 @@ model VerificationToken {
   @@unique([identifier, token])
   @@map("verification_tokens")
 }
+
+/// Errores inesperados para revisar y corregir: los 500 de la API y las excepciones
+/// del navegador. Solo los ve el administrador global (ADMIN_EMAIL). No guarda el body
+/// de las peticiones (trae datos personales de los alumnos).
+model ErrorLog {
+  id           Int         @id @default(autoincrement())
+  fecha        DateTime    @default(now()) @db.Timestamptz
+  origen       OrigenError
+  /// Metodo HTTP (solo API).
+  metodo       String?
+  /// Ruta de la API o URL de la pagina del navegador.
+  ruta         String?
+  status       Int?
+  mensaje      String
+  stack        String?
+  usuarioEmail String?     @map("usuario_email")
+  /// User agent del navegador.
+  navegador    String?
+  resuelto     Boolean     @default(false)
+  resueltoEn   DateTime?   @map("resuelto_en") @db.Timestamptz
+
+  @@index([resuelto, fecha])
+  @@map("error_logs")
+}
+
+enum OrigenError {
+  API
+  NAVEGADOR
+
+  @@map("origen_error")
+}

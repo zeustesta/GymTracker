@@ -2,7 +2,7 @@
 
 import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconBarbell, IconCalendarDue, IconCash, IconClipboardList, IconHome, IconListDetails, IconLogout, IconMoon, IconSun, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
+import { IconBarbell, IconBug, IconCalendarDue, IconCash, IconClipboardList, IconHome, IconListDetails, IconLogout, IconMoon, IconSun, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
 import dayjs from "dayjs";
 import "dayjs/locale/es";
 import { signOut, useSession } from "next-auth/react";
@@ -30,6 +30,11 @@ const gestion: NavItem[] = [
 
 const administracion: NavItem[] = [
   { href: Routes.Usuarios, label: 'Usuarios', icon: IconUserShield },
+];
+
+/** Solo el administrador global (ADMIN_EMAIL). */
+const sistema: NavItem[] = [
+  { href: Routes.Logs, label: 'Logs de errores', icon: IconBug },
 ];
 
 function iniciales(nombre: string): string {
@@ -156,6 +161,7 @@ export default function AppShellLayout({ children } : { children: ReactNode }) {
         <AppShellSection grow component={ScrollArea} className={classes.nav}>
           {renderSeccion('Gestión', gestion)}
           {session?.user?.isAdmin && renderSeccion('Administración', administracion)}
+          {session?.user?.adminGlobal && renderSeccion('Sistema', sistema)}
         </AppShellSection>
       </AppShellNavbar>
 
