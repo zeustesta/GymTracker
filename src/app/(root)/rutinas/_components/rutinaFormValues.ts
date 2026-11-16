@@ -1,4 +1,4 @@
-import { BLOQUES_RUTINA, DIAS_SEMANA, type BloqueRutina, type DiaSemana, type RutinaRequestDTO } from "@/types/Rutina";
+import { BLOQUES_RUTINA, DIAS_SEMANA, type BloqueRutina, type DiaSemana, type RutinaDTO, type RutinaRequestDTO } from "@/types/Rutina";
 import { randomId } from "@mantine/hooks";
 import { fechaToIso, hoy } from "@/lib/formato";
 import { esUrlWeb } from "@/lib/rutina";
@@ -171,6 +171,48 @@ export function valoresIniciales(): RutinaFormValues {
     objetivo: '',
     semanas: Array.from({ length: SEMANAS_INICIALES }, (_, indice) => nuevaSemana(`semana-inicial-${indice + 1}`)),
   };
+}
+
+/**
+ * Rutina guardada -> valores del form (para la modificacion). La API devuelve siempre los
+ * 6 dias y los 3 bloques de cada semana, que es la forma que espera el form.
+ * El form de modificacion se monta recien en el navegador, con la rutina ya cargada, asi
+ * que las claves aleatorias no generan diferencias con el HTML del servidor.
+ */
+export function aFormValues(rutina: RutinaDTO): RutinaFormValues {
+  return {
+    nombre: rutina.nombre,
+    alumnoId: String(rutina.alumnoId),
+    fechaInicio: rutina.fechaInicio,
+    objetivo: rutina.objetivo ?? '',
+    semanas: rutina.semanas.map((semana) => ({
+      clave: randomId(),
+      dias: semana.dias.map((dia) => ({
+        dia: dia.dia,
+        notas: dia.notas ?? '',
+        bloques: dia.bloques.map((bloque) => ({
+          bloque: bloque.bloque,
+          ejercicios: bloque.ejercicios.map((ejercicio) => ({
+            clave: randomId(),
+            ejercicioId: ejercicio.ejercicioId,
+            ejercicioNombre: ejercicio.ejercicioNombre,
+            series: ejercicio.series ?? '',
+            repeticiones: ejercicio.repeticiones,
+            carga: ejercicio.carga,
+            notas: ejercicio.notas ?? '',
+            videoUrl: ejercicio.videoUrl ?? '',
+            unidoAlAnterior: ejercicio.unidoAlAnterior,
+          })),
+        })),
+      })),
+    })),
+  };
+}
+
+/** Rutina guardada -> los datos que se exportan (los mismos que se envian al guardar). */
+export function rutinaARequest(rutina: RutinaDTO): RutinaRequestDTO {
+  const { nombre, alumnoId, objetivo, fechaInicio, semanas } = rutina;
+  return { nombre, alumnoId, objetivo, fechaInicio, semanas };
 }
 
 export function contarEjerciciosDia(dia: DiaFormValues): number {

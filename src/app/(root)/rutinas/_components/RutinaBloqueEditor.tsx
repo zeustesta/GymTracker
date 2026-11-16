@@ -1,7 +1,7 @@
 'use client';
 
 import { EjercicioSelect } from "@/components/Selects/EjercicioSelect";
-import { BLOQUES_RUTINA, type BloqueRutina } from "@/types/Rutina";
+import { BLOQUES_RUTINA, COLOR_BLOQUE } from "@/types/Rutina";
 import { ActionIcon, Badge, Box, Button, Grid, GridCol, Group, NumberInput, Paper, Stack, Text, TextInput, ThemeIcon, Tooltip, UnstyledButton } from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import { IconArrowDown, IconArrowUp, IconLink, IconPlayerPlay, IconPlus, IconTrash, IconUnlink } from "@tabler/icons-react";
@@ -15,12 +15,6 @@ import {
   type EjercicioFormValues,
   type RutinaFormValues,
 } from "./rutinaFormValues";
-
-const COLOR_BLOQUE: Record<BloqueRutina, string> = {
-  ACTIVACION: 'yellow',
-  TRACCION: 'blue',
-  EMPUJE: 'grape',
-};
 
 const BORDE = '1px solid var(--app-border-soft)';
 

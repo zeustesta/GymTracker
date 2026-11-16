@@ -3,6 +3,7 @@
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
 import { AlumnoSelect } from "@/components/Selects/AlumnoSelect";
 import { Routes } from "@/config/routes";
+import { HttpError } from "@/lib/apiFetch";
 import { notifyError, notifySuccess, notifyWarning } from "@/lib/notify";
 import { marcarDesactualizadas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
@@ -12,12 +13,12 @@ import { Accordion, Button, Card, Grid, GridCol, TextInput } from "@mantine/core
 import { DateInput } from "@mantine/dates";
 import { useForm, type FormErrors } from "@mantine/form";
 import { IconCalendarEvent, IconClipboardList, IconDeviceFloppy, IconFileExport, IconPlus, IconX } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ExportarRutinaModal } from "./ExportarRutinaModal";
 import { RutinaSemanaPanel } from "./RutinaSemanaPanel";
-import { aRequest, contarEjerciciosSemana, copiarSemana, nuevaSemana, validarRutina, valoresIniciales, type RutinaFormValues } from "./rutinaFormValues";
+import { aFormValues, aRequest, contarEjerciciosSemana, copiarSemana, nuevaSemana, validarRutina, valoresIniciales, type RutinaFormValues } from "./rutinaFormValues";
 
 /** Los errores de los ejercicios pueden estar en una solapa o semana cerrada: se avisa aparte. */
 function avisarErroresOcultos(errores: FormErrors) {
@@ -27,27 +28,52 @@ function avisarErroresOcultos(errores: FormErrors) {
 }
 
 /**
- * Alta de rutinas. "Guardar" la crea en la API; "Exportar" (BOCETO) valida y muestra el
+ * Alta (sin `id`) o modificacion de rutinas. En modificacion el form se monta recien con la
+ * rutina cargada. "Guardar" la guarda en la API; "Exportar" (BOCETO) valida y muestra el
  * DTO que se generaria, sin guardar.
  */
-export function RutinaForm() {
+export function RutinaForm({ id }: { id?: number }) {
+  const query = useQuery({
+    queryKey: queryKeys.rutinas.detail(id ?? 0),
+    queryFn: () => RutinaService.GetById(id as number),
+    enabled: id !== undefined,
+  });
+
+  if (id === undefined) return <RutinaFormEditor initial={valoresIniciales()} />;
+
+  if (!query.data) {
+    const noExiste = query.error instanceof HttpError && query.error.status === 404;
+    return (
+      <BaseLayout
+        title="Modificar rutina"
+        icon={IconClipboardList}
+        loading={query.isLoading}
+        error={query.isError ? (noExiste ? "La rutina no existe." : "No se pudo cargar la rutina.") : undefined}
+      />
+    );
+  }
+
+  return <RutinaFormEditor id={id} initial={aFormValues(query.data)} />;
+}
+
+function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormValues }) {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const esEdicion = id !== undefined;
   const [exportando, setExportando] = useState<RutinaRequestDTO | null>(null);
 
   const form = useForm<RutinaFormValues>({
-    initialValues: valoresIniciales(),
+    initialValues: initial,
     validate: validarRutina,
   });
 
   const mutation = useMutation({
-    mutationFn: (rutina: RutinaRequestDTO) => RutinaService.Create(rutina),
+    mutationFn: (rutina: RutinaRequestDTO) => (esEdicion ? RutinaService.Update(id, rutina) : RutinaService.Create(rutina)),
     onSuccess: (rutina) => {
       marcarDesactualizadas(queryClient, [queryKeys.rutinas.all()]);
       queryClient.setQueryData(queryKeys.rutinas.detail(rutina.id), rutina);
-      notifySuccess('Rutina creada.');
-      // Todavia no hay ficha: se vuelve a la consulta, que ya la muestra.
-      router.replace(Routes.Rutinas);
+      notifySuccess(esEdicion ? 'Rutina modificada.' : 'Rutina creada.');
+      router.replace(Routes.RutinaVer(rutina.id));
     },
     onError: (error) => notifyError(error),
   });
@@ -100,7 +126,7 @@ export function RutinaForm() {
       onSubmit={form.onSubmit((values) => mutation.mutate(aRequest(values)), avisarErroresOcultos)}
     >
       <BaseLayout
-        title="Nueva rutina"
+        title={esEdicion ? "Modificar rutina" : "Nueva rutina"}
         icon={IconClipboardList}
         buttons={
           <>

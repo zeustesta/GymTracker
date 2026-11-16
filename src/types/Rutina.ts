@@ -1,5 +1,5 @@
-// DTOs de rutinas. Las tablas ya estan en prisma/schema.prisma (Rutina, RutinaSemana,
-// RutinaDia, RutinaEjercicio); la API todavia no.
+// DTOs de rutinas. Tablas en prisma/schema.prisma (Rutina, RutinaSemana, RutinaDia,
+// RutinaEjercicio); API en src/app/api/rutinas.
 //
 // Estructura de una rutina (ver rutinaEjemplo.xlsx):
 //   Rutina -> Semanas (paneles) -> Dias (solapas) -> Bloques -> Ejercicios
@@ -27,6 +27,13 @@ export const BLOQUES_RUTINA = [
 ] as const;
 
 export type BloqueRutina = (typeof BLOQUES_RUTINA)[number]["value"];
+
+/** Color de Mantine de cada bloque (editor y ficha). */
+export const COLOR_BLOQUE: Record<BloqueRutina, string> = {
+  ACTIVACION: 'yellow',
+  TRACCION: 'blue',
+  EMPUJE: 'grape',
+};
 
 /** Un ejercicio dentro de un bloque. Repeticiones y carga son texto libre ("15 x pierna", "3 lds"). */
 export interface RutinaEjercicioDTO {
