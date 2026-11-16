@@ -1,6 +1,7 @@
 import { BLOQUES_RUTINA, DIAS_SEMANA, type BloqueRutina, type DiaSemana, type RutinaRequestDTO } from "@/types/Rutina";
 import { randomId } from "@mantine/hooks";
 import { fechaToIso, hoy } from "@/lib/formato";
+import { esUrlWeb } from "@/lib/rutina";
 import { REQUERIDO } from "@/lib/validationMessages";
 
 // Valores del formulario de rutinas. Son los DTOs con los textos vacios en '' (lo
@@ -192,9 +193,11 @@ export function validarRutina(values: RutinaFormValues): Record<string, string> 
     semana.dias.forEach((dia, d) =>
       dia.bloques.forEach((bloque, b) =>
         bloque.ejercicios.forEach((ejercicio, e) => {
-          if (ejercicio.ejercicioId === null) {
-            errores[`semanas.${s}.dias.${d}.bloques.${b}.ejercicios.${e}.ejercicioId`] = 'Elegí un ejercicio';
-          }
+          const p = `semanas.${s}.dias.${d}.bloques.${b}.ejercicios.${e}`;
+          if (ejercicio.ejercicioId === null) errores[`${p}.ejercicioId`] = 'Elegí un ejercicio';
+          // Misma regla que la API (src/lib/rutina.ts), para avisar en el campo antes de guardar.
+          const video = ejercicio.videoUrl.trim();
+          if (video && !esUrlWeb(video)) errores[`${p}.videoUrl`] = 'Tiene que ser un enlace que empiece con https://';
         }),
       ),
     ),

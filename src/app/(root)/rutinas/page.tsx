@@ -7,20 +7,36 @@ import { PersonaCell } from "@/components/Tables/PersonaCell";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import { Routes } from "@/config/routes";
 import { formatFecha } from "@/lib/formato";
-import type { RutinaRowDTO } from "@/types/Rutina";
+import { queryKeys } from "@/lib/queryKeys";
+import { RutinaService } from "@/services/RutinaService";
 import { Button, Group, Text, TextInput } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { IconClipboardList, IconPlus, IconSearch } from "@tabler/icons-react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
 import Link from "next/link";
 import { useState } from "react";
 
-// BOCETO: todavia no hay API de rutinas, la grilla siempre esta vacia.
-// Los filtros guardan su estado para cuando se conecte la query.
-const RUTINAS: RutinaRowDTO[] = [];
+const PAGE_SIZE = 25;
 
 export default function RutinasPage() {
   const [q, setQ] = useState('');
   const [alumnoId, setAlumnoId] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [qFiltro] = useDebouncedValue(q.trim(), 350);
+
+  const params = {
+    page,
+    pageSize: PAGE_SIZE,
+    q: qFiltro,
+    alumnoId,
+  };
+
+  const query = useQuery({
+    queryKey: queryKeys.rutinas.list(params),
+    queryFn: () => RutinaService.GetPage(params),
+    placeholderData: keepPreviousData,
+  });
 
   return (
     <BaseLayout
@@ -29,6 +45,8 @@ export default function RutinasPage() {
       description="Planes de entrenamiento de cada alumno."
       icon={IconClipboardList}
       withBack={false}
+      loading={query.isLoading}
+      error={query.isError && !query.data ? "No se pudieron cargar las rutinas." : undefined}
       buttons={
         <Button component={Link} href={Routes.RutinasNueva} leftSection={<IconPlus size={16} />}>
           Nueva rutina
@@ -43,7 +61,10 @@ export default function RutinasPage() {
               placeholder="Buscar por nombre"
               leftSection={<IconSearch size={16} />}
               value={q}
-              onChange={(e) => setQ(e.currentTarget.value)}
+              onChange={(e) => {
+                setQ(e.currentTarget.value);
+                setPage(1);
+              }}
               style={{ flex: 1, minWidth: 220 }}
             />
 
@@ -52,14 +73,17 @@ export default function RutinasPage() {
               placeholder="Todos"
               clearable
               value={alumnoId}
-              onChange={setAlumnoId}
+              onChange={(value) => {
+                setAlumnoId(value);
+                setPage(1);
+              }}
             />
           </Group>
         }
       >
         <DataTable
           {...tablaProps}
-          records={RUTINAS}
+          records={query.data?.Items ?? []}
           columns={[
             {
               accessor: 'acciones',
@@ -82,6 +106,11 @@ export default function RutinasPage() {
             { accessor: 'fechaInicio', title: 'Inicio', render: (rutina) => formatFecha(rutina.fechaInicio) },
             { accessor: 'cantidadSemanas', title: 'Semanas', textAlign: 'right', width: 110 },
           ]}
+          totalRecords={query.data?.Total ?? 0}
+          recordsPerPage={PAGE_SIZE}
+          page={page}
+          onPageChange={setPage}
+          fetching={query.isFetching}
           noRecordsText="No se encontraron rutinas"
         />
       </TableCard>

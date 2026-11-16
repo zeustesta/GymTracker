@@ -44,7 +44,8 @@ function textoOpcional(valor: unknown): string | null | undefined {
   return valor.trim() || null;
 }
 
-function esUrl(valor: string): boolean {
+/** Enlace http(s) valido. Lo usan la API y el formulario. */
+export function esUrlWeb(valor: string): boolean {
   try {
     const url = new URL(valor);
     return url.protocol === "http:" || url.protocol === "https:";
@@ -151,7 +152,7 @@ export function parseRutinaBody(body: unknown): ParseRutinaResult {
             else if (notas && notas.length > MAX_TEXTO_LARGO) errors.push(`${lugar} · Notas: no puede superar los ${MAX_TEXTO_LARGO} caracteres.`);
 
             const videoUrl = textoOpcional(ejercicioRaw.videoUrl);
-            if (videoUrl === undefined || (videoUrl && !esUrl(videoUrl)))
+            if (videoUrl === undefined || (videoUrl && !esUrlWeb(videoUrl)))
               errors.push(`${lugar} · Video: tiene que ser un enlace que empiece con https://`);
 
             if (errors.length > erroresAntes) return [];

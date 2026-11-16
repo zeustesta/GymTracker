@@ -2,30 +2,64 @@
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
 import { AlumnoSelect } from "@/components/Selects/AlumnoSelect";
-import { notifyWarning } from "@/lib/notify";
+import { Routes } from "@/config/routes";
+import { notifyError, notifySuccess, notifyWarning } from "@/lib/notify";
+import { marcarDesactualizadas } from "@/lib/queryCache";
+import { queryKeys } from "@/lib/queryKeys";
+import { RutinaService } from "@/services/RutinaService";
 import type { RutinaRequestDTO } from "@/types/Rutina";
 import { Accordion, Button, Card, Grid, GridCol, TextInput } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
-import { useForm } from "@mantine/form";
-import { IconCalendarEvent, IconClipboardList, IconFileExport, IconPlus, IconX } from "@tabler/icons-react";
+import { useForm, type FormErrors } from "@mantine/form";
+import { IconCalendarEvent, IconClipboardList, IconDeviceFloppy, IconFileExport, IconPlus, IconX } from "@tabler/icons-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ExportarRutinaModal } from "./ExportarRutinaModal";
 import { RutinaSemanaPanel } from "./RutinaSemanaPanel";
 import { aRequest, contarEjerciciosSemana, copiarSemana, nuevaSemana, validarRutina, valoresIniciales, type RutinaFormValues } from "./rutinaFormValues";
 
+/** Los errores de los ejercicios pueden estar en una solapa o semana cerrada: se avisa aparte. */
+function avisarErroresOcultos(errores: FormErrors) {
+  if (Object.keys(errores).some((campo) => campo.startsWith('semanas.'))) {
+    notifyWarning('Hay ejercicios con datos incompletos o inválidos. Revisá las semanas y los días.');
+  }
+}
+
 /**
- * BOCETO del alta de rutinas: todo queda en el estado de la pagina, no se guarda nada.
- * "Exportar" valida y muestra el DTO que se generaria.
+ * Alta de rutinas. "Guardar" la crea en la API; "Exportar" (BOCETO) valida y muestra el
+ * DTO que se generaria, sin guardar.
  */
 export function RutinaForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [exportando, setExportando] = useState<RutinaRequestDTO | null>(null);
 
   const form = useForm<RutinaFormValues>({
     initialValues: valoresIniciales(),
     validate: validarRutina,
   });
+
+  const mutation = useMutation({
+    mutationFn: (rutina: RutinaRequestDTO) => RutinaService.Create(rutina),
+    onSuccess: (rutina) => {
+      marcarDesactualizadas(queryClient, [queryKeys.rutinas.all()]);
+      queryClient.setQueryData(queryKeys.rutinas.detail(rutina.id), rutina);
+      notifySuccess('Rutina creada.');
+      // Todavia no hay ficha: se vuelve a la consulta, que ya la muestra.
+      router.replace(Routes.Rutinas);
+    },
+    onError: (error) => notifyError(error),
+  });
+
+  const exportar = () => {
+    const resultado = form.validate();
+    if (resultado.hasErrors) {
+      avisarErroresOcultos(resultado.errors);
+      return;
+    }
+    setExportando(aRequest(form.getValues()));
+  };
 
   // Semanas desplegadas: arranca abierta la primera.
   const [abiertas, setAbiertas] = useState<string[]>(() => [form.values.semanas[0].clave]);
@@ -63,14 +97,7 @@ export function RutinaForm() {
     // una solapa o semana oculta, porque el navegador no puede mostrar el globo de error ahi.
     <form
       noValidate
-      onSubmit={form.onSubmit(
-        (values) => setExportando(aRequest(values)),
-        (errores) => {
-          if (Object.keys(errores).some((campo) => campo.startsWith('semanas.'))) {
-            notifyWarning('Hay ejercicios sin elegir. Revisá las semanas y los días marcados.');
-          }
-        },
-      )}
+      onSubmit={form.onSubmit((values) => mutation.mutate(aRequest(values)), avisarErroresOcultos)}
     >
       <BaseLayout
         title="Nueva rutina"
@@ -80,8 +107,11 @@ export function RutinaForm() {
             <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
               Cancelar
             </Button>
-            <Button leftSection={<IconFileExport size={16} />} type="submit">
+            <Button variant="default" leftSection={<IconFileExport size={16} />} type="button" onClick={exportar}>
               Exportar
+            </Button>
+            <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>
+              Guardar
             </Button>
           </>
         }
