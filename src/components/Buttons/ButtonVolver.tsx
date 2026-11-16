@@ -2,11 +2,12 @@
 
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconArrowBack } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
+import { useNavegacion } from "@/lib/useNavegacion";
 
 export function ButtonVolver() {
   const label = "Volver";
-  const router = useRouter();
+  // Con doble clic, volver iba dos paginas atras: useNavegacion lo evita.
+  const navegacion = useNavegacion();
 
   return (
     <Tooltip label={label}>
@@ -14,7 +15,7 @@ export function ButtonVolver() {
         aria-label={label}
         variant="default"
         size="lg"
-        onClick={() => router.back()}
+        onClick={navegacion.back}
       >
         <IconArrowBack size={20} />
       </ActionIcon>

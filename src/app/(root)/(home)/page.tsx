@@ -3,6 +3,7 @@
 import { StatCard } from "@/components/Cards/StatCard";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
 import { Routes } from "@/config/routes";
+import { useNavegacion } from "@/lib/useNavegacion";
 import { formatMonto } from "@/lib/formato";
 import { queryKeys } from "@/lib/queryKeys";
 import { DIAS_POR_VENCER } from "@/lib/vencimiento";
@@ -11,10 +12,9 @@ import { VencimientoService } from "@/services/VencimientoService";
 import { SimpleGrid } from "@mantine/core";
 import { IconAlertTriangle, IconCash, IconClockHour4, IconUsers } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
 
 export default function HomePage() {
-  const router = useRouter();
+  const navegacion = useNavegacion();
 
   // Vencimientos trae una fila por alumno activo, asi que sirve para las tres primeras tarjetas.
   const vencimientos = useQuery({
@@ -45,7 +45,7 @@ export default function HomePage() {
           label="Alumnos activos"
           value={filas ? filas.length : '—'}
           color="blue"
-          onClick={() => router.push(Routes.Alumnos)}
+          onClick={() => navegacion.push(Routes.Alumnos)}
         />
         <StatCard
           icon={IconAlertTriangle}
@@ -53,7 +53,7 @@ export default function HomePage() {
           value={contar((e) => e === 'VENCIDO' || e === 'SIN_PAGOS')}
           detail="Vencidas o sin pagos"
           color="red"
-          onClick={() => router.push(Routes.Vencimientos)}
+          onClick={() => navegacion.push(Routes.Vencimientos)}
         />
         <StatCard
           icon={IconClockHour4}
@@ -61,7 +61,7 @@ export default function HomePage() {
           value={contar((e) => e === 'POR_VENCER')}
           detail={`En los próximos ${DIAS_POR_VENCER} días`}
           color="yellow"
-          onClick={() => router.push(Routes.Vencimientos)}
+          onClick={() => navegacion.push(Routes.Vencimientos)}
         />
         <StatCard
           icon={IconCash}
@@ -69,7 +69,7 @@ export default function HomePage() {
           value={resumenMes.data ? formatMonto(resumenMes.data.ingresos) : '—'}
           detail={resumenMes.data ? `${resumenMes.data.cantidad} pagos registrados` : undefined}
           color="green"
-          onClick={() => router.push(Routes.Pagos)}
+          onClick={() => navegacion.push(Routes.Pagos)}
         />
       </SimpleGrid>
     </BaseLayout>

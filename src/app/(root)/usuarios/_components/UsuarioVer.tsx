@@ -12,7 +12,7 @@ import { UsuarioService } from "@/services/UsuarioService";
 import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconPencil, IconUserShield } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 
 export function UsuarioVer({ id }: { id: string }) {
   const queryClient = useQueryClient();

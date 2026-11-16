@@ -8,7 +8,8 @@ import { PagoService } from "@/services/PagoService";
 import type { PagoRowDTO } from "@/types/Pago";
 import { Alert, Button, Group, Modal, Stack, Text, Textarea } from "@mantine/core";
 import { IconAlertTriangle, IconBan } from "@tabler/icons-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
 import { useState } from "react";
 
 /** Confirmacion de la anulacion, con motivo obligatorio. `pago` en null = cerrado. */
@@ -23,7 +24,7 @@ export function AnularPagoModal({ pago, onClose }: { pago: PagoRowDTO | null; on
     onClose();
   };
 
-  const mutation = useMutation({
+  const mutation = useMutacionUnica({
     mutationFn: (datos: { id: number; motivo: string }) => PagoService.Anular(datos.id, { motivo: datos.motivo }),
     onSuccess: () => {
       // Se queda en la ficha: se vuelven a pedir el pago, los pagos, vencimientos y totales del inicio.

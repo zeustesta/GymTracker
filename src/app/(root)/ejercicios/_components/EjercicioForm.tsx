@@ -22,7 +22,9 @@ import {
 import { Button, Grid, GridCol, Select, Textarea, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconBarbell, IconDeviceFloppy, IconX } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
+import { useNavegacion } from "@/lib/useNavegacion";
 import { useRouter } from "next/navigation";
 
 interface FormValues {
@@ -74,6 +76,7 @@ export function EjercicioForm({ id }: { id?: number }) {
 function EjercicioFormEditor({ id, initial }: { id?: number; initial: FormValues }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const navegacion = useNavegacion();
   const esEdicion = id !== undefined;
 
   const form = useForm<FormValues>({
@@ -85,7 +88,9 @@ function EjercicioFormEditor({ id, initial }: { id?: number; initial: FormValues
     },
   });
 
-  const mutation = useMutation({
+  // unaVez: al guardar navega a la ficha; hasta que cambia la pagina no se puede volver a enviar.
+  const mutation = useMutacionUnica({
+    unaVez: true,
     mutationFn: (ejercicio: EjercicioRequestDTO) =>
       esEdicion ? EjercicioService.Update(id, ejercicio) : EjercicioService.Create(ejercicio),
     onSuccess: (ejercicio) => {
@@ -112,10 +117,10 @@ function EjercicioFormEditor({ id, initial }: { id?: number; initial: FormValues
       )}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={navegacion.back}>
             Cancelar
           </Button>
-          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>
+          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending || mutation.isSuccess}>
             Guardar
           </Button>
         </>

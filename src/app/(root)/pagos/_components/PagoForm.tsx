@@ -20,7 +20,9 @@ import { Alert, Button, Grid, GridCol, NumberInput, Select, Text } from "@mantin
 import { DateInput } from "@mantine/dates";
 import { useForm } from "@mantine/form";
 import { IconCalendarEvent, IconCash, IconDeviceFloppy, IconX } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
+import { useNavegacion } from "@/lib/useNavegacion";
 import dayjs from "dayjs";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -101,6 +103,7 @@ export function PagoForm({ id, alumnoId }: { id?: number; alumnoId?: number }) {
 function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormValues }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const navegacion = useNavegacion();
   const esEdicion = pago !== undefined;
   // Cambiar la fecha recalcula el periodo: solo en el ultimo pago vigente del alumno.
   const fechaEditable = !esEdicion || pago.esUltimo;
@@ -172,7 +175,9 @@ function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormVal
       ? { desde: sugerencia.data.periodoDesde, hasta: sugerencia.data.periodoHasta }
       : null;
 
-  const mutation = useMutation({
+  // unaVez: al guardar navega a la ficha; hasta que cambia la pagina no se puede volver a enviar.
+  const mutation = useMutacionUnica({
+    unaVez: true,
     mutationFn: (values: FormValues) => {
       const request: PagoRequestDTO = {
         alumnoId: Number(values.alumnoId),
@@ -202,10 +207,10 @@ function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormVal
       onSubmit={form.onSubmit((values) => mutation.mutate(values))}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={navegacion.back}>
             Cancelar
           </Button>
-          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending} disabled={alumnoInactivo}>
+          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending || mutation.isSuccess} disabled={alumnoInactivo}>
             Guardar
           </Button>
         </>

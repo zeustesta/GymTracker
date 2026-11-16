@@ -12,7 +12,7 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { IconBarbell, IconPlus, IconSearch } from "@tabler/icons-react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { DataTable } from "mantine-datatable";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { useState } from "react";
 
 const PAGE_SIZE = 25;

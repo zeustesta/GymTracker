@@ -12,7 +12,8 @@ import { ErrorLogService } from "@/services/ErrorLogService";
 import { origenErrorLabel, type ErrorLogDTO } from "@/types/ErrorLog";
 import { Badge, Button, Card, Code, ScrollAreaAutosize, SimpleGrid, Stack, Text } from "@mantine/core";
 import { IconArrowBackUp, IconBug, IconCheck } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
 
 export function LogVer({ id }: { id: number }) {
   const queryClient = useQueryClient();
@@ -23,7 +24,7 @@ export function LogVer({ id }: { id: number }) {
     placeholderData: () => buscarEnListas<ErrorLogDTO>(queryClient, queryKeys.logs.all(), id),
   });
 
-  const mutation = useMutation({
+  const mutation = useMutacionUnica({
     mutationFn: (resuelto: boolean) => ErrorLogService.CambiarEstado(id, resuelto),
     onSuccess: (log) => {
       queryClient.setQueryData(queryKeys.logs.detail(id), log);

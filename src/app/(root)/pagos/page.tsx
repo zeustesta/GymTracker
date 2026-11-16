@@ -18,7 +18,7 @@ import { AccionVer } from "@/components/Tables/AccionVer";
 import { TableCard, tablaProps } from "@/components/Tables/TableCard";
 import { PersonaCell } from "@/components/Tables/PersonaCell";
 import { useSession } from "next-auth/react";
-import Link from "next/link";
+import Link from "@/components/Navegacion/Link";
 import { useState } from "react";
 
 const PAGE_SIZE = 25;

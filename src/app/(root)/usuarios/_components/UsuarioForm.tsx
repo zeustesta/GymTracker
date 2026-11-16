@@ -16,7 +16,9 @@ import { SwitchActivo } from "@/components/Forms/SwitchActivo";
 import { Button, Grid, GridCol, Select, TextInput } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { IconDeviceFloppy, IconUserShield, IconX } from "@tabler/icons-react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutacionUnica } from "@/lib/useMutacionUnica";
+import { useNavegacion } from "@/lib/useNavegacion";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
@@ -67,6 +69,7 @@ export function UsuarioForm({ id }: { id?: string }) {
 function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const navegacion = useNavegacion();
   const { data: session } = useSession();
   const esEdicion = id !== undefined;
   // El admin no puede quitarse el rol ni desactivarse (el servidor tambien lo valida).
@@ -79,7 +82,9 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
     },
   });
 
-  const mutation = useMutation({
+  // unaVez: al guardar navega a la ficha; hasta que cambia la pagina no se puede volver a enviar.
+  const mutation = useMutacionUnica({
+    unaVez: true,
     mutationFn: (values: FormValues) => {
       const body = { nombre: values.nombre.trim() || null, rol: values.rol, activo: values.activo };
       return esEdicion
@@ -102,10 +107,10 @@ function UsuarioFormEditor({ id, initial }: { id?: string; initial: FormValues }
       onSubmit={form.onSubmit((values) => mutation.mutate(values))}
       buttons={
         <>
-          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={() => router.back()}>
+          <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={navegacion.back}>
             Cancelar
           </Button>
-          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending}>
+          <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending || mutation.isSuccess}>
             Guardar
           </Button>
         </>
