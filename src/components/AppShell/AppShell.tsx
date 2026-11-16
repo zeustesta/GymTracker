@@ -21,10 +21,10 @@ interface NavItem {
 const gestion: NavItem[] = [
   { href: Routes.Home, label: 'Inicio', icon: IconHome },
   { href: Routes.Vencimientos, label: 'Vencimientos', icon: IconCalendarDue },
+  { href: Routes.Rutinas, label: 'Rutinas', icon: IconClipboardList },
   { href: Routes.Pagos, label: 'Pagos', icon: IconCash },
   { href: Routes.Alumnos, label: 'Alumnos', icon: IconUsers },
   { href: Routes.Ejercicios, label: 'Ejercicios', icon: IconBarbell },
-  { href: Routes.Rutinas, label: 'Rutinas', icon: IconClipboardList },
   { href: Routes.Planes, label: 'Planes', icon: IconListDetails },
 ];
 
