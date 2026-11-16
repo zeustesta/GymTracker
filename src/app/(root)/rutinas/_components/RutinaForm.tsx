@@ -1,6 +1,7 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FormSkeleton, SeccionesSkeleton } from "@/components/Layouts/Skeletons";
 import { AlumnoSelect } from "@/components/Selects/AlumnoSelect";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
@@ -49,6 +50,7 @@ export function RutinaForm({ id }: { id?: number }) {
         title="Modificar rutina"
         icon={IconClipboardList}
         loading={query.isLoading}
+        skeleton={<><FormSkeleton campos={[{ base: 12, sm: 6 }, { base: 12, sm: 6 }, { base: 12, sm: 4 }, { base: 12, sm: 8 }]} /><SeccionesSkeleton cantidad={4} /></>}
         error={query.isError ? (noExiste ? "La rutina no existe." : "No se pudo cargar la rutina.") : undefined}
       />
     );

@@ -2,6 +2,7 @@
 
 import { ABMLayout } from "@/components/Layouts/ABMLayout";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FormSkeleton } from "@/components/Layouts/Skeletons";
 import { PlanSelect } from "@/components/Selects/PlanSelect";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
@@ -90,6 +91,7 @@ export function AlumnoForm({ id }: { id?: number }) {
         title="Modificar Alumno"
         icon={IconUsers}
         loading={query.isLoading}
+        skeleton={<FormSkeleton campos={[{ base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }]} textarea />}
         error={query.isError ? (noExiste ? "El alumno no existe." : "No se pudo cargar el alumno.") : undefined}
       />
     );

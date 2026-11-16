@@ -47,7 +47,6 @@ export default function EjerciciosPage() {
       description="Catálogo de ejercicios del gimnasio."
       icon={IconBarbell}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los ejercicios." : undefined}
       buttons={
         <Button component={Link} href={Routes.EjerciciosNuevo} leftSection={<IconPlus size={16} />}>
@@ -55,7 +54,7 @@ export default function EjerciciosPage() {
         </Button>
       }
     >
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={5}
         filters={
           <Group align="end">
             <TextInput

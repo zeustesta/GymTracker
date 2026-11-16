@@ -1,20 +1,26 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FichaSkeleton } from "@/components/Layouts/Skeletons";
 import { FichaCampo } from "@/components/Layouts/FichaCampo";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
+import { buscarEnListas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
+import type { UsuarioRowDTO } from "@/types/Usuario";
 import { UsuarioService } from "@/services/UsuarioService";
 import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconPencil, IconUserShield } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 export function UsuarioVer({ id }: { id: string }) {
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.usuarios.detail(id),
     queryFn: () => UsuarioService.GetById(id),
+    // Se muestra enseguida lo que trajo la grilla; la ficha se actualiza cuando llega.
+    placeholderData: () => buscarEnListas<UsuarioRowDTO>(queryClient, queryKeys.usuarios.all(), id),
   });
 
   if (!query.data) {
@@ -24,6 +30,8 @@ export function UsuarioVer({ id }: { id: string }) {
         title="Usuario"
         icon={IconUserShield}
         loading={query.isLoading}
+        skeleton={<FichaSkeleton campos={5} />}
+        skeletonTitle
         error={query.isError ? (noExiste ? "El usuario no existe." : "No se pudo cargar el usuario.") : undefined}
       />
     );

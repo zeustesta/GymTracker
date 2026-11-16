@@ -32,3 +32,27 @@ export function crearQueryClient() {
 export function marcarDesactualizadas(queryClient: QueryClient, keys: QueryKey[]) {
   for (const queryKey of keys) void queryClient.invalidateQueries({ queryKey, refetchType: "none" });
 }
+
+/**
+ * Busca una entidad por id en los listados y combos ya cargados de un modulo (`prefijo`,
+ * ej. `queryKeys.alumnos.all()`). Sirve de `placeholderData` para mostrar la ficha al
+ * instante con lo que trajo la grilla, mientras se pide la entidad actualizada.
+ * Solo para modulos cuya fila trae lo mismo que la ficha.
+ */
+export function buscarEnListas<T extends { id: number | string }>(
+  queryClient: QueryClient,
+  prefijo: QueryKey,
+  id: T["id"],
+): T | undefined {
+  for (const [, data] of queryClient.getQueriesData<unknown>({ queryKey: prefijo })) {
+    // Combos (array) o listados paginados ({ Items }). El resto (detalles, totales) se saltea.
+    const items = Array.isArray(data)
+      ? data
+      : data && typeof data === "object" && "Items" in data && Array.isArray(data.Items)
+        ? data.Items
+        : null;
+    const item = items?.find((fila: { id?: unknown }) => fila?.id === id);
+    if (item) return item as T;
+  }
+  return undefined;
+}

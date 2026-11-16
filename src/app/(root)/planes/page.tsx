@@ -43,7 +43,6 @@ export default function PlanesPage() {
       description="Planes del gimnasio y su precio vigente."
       icon={IconListDetails}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los planes." : undefined}
       buttons={
         <Button component={Link} href={Routes.PlanesNuevo} leftSection={<IconPlus size={16} />}>
@@ -51,7 +50,7 @@ export default function PlanesPage() {
         </Button>
       }
     >
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={4}
         filters={
           <Group align="end">
             <TextInput

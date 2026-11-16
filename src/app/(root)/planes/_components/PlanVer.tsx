@@ -1,21 +1,27 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FichaSkeleton } from "@/components/Layouts/Skeletons";
 import { FichaCampo } from "@/components/Layouts/FichaCampo";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { formatMonto } from "@/lib/formato";
+import { buscarEnListas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
+import type { PlanRowDTO } from "@/types/Plan";
 import { PlanService } from "@/services/PlanService";
 import { Badge, Button, Card, SimpleGrid } from "@mantine/core";
 import { IconListDetails, IconPencil } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 
 export function PlanVer({ id }: { id: number }) {
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.planes.detail(id),
     queryFn: () => PlanService.GetById(id),
+    // Se muestra enseguida lo que trajo la grilla; la ficha se actualiza cuando llega.
+    placeholderData: () => buscarEnListas<PlanRowDTO>(queryClient, queryKeys.planes.all(), id),
   });
 
   if (!query.data) {
@@ -25,6 +31,8 @@ export function PlanVer({ id }: { id: number }) {
         title="Plan"
         icon={IconListDetails}
         loading={query.isLoading}
+        skeleton={<FichaSkeleton campos={3} columnas={3} />}
+        skeletonTitle
         error={query.isError ? (noExiste ? "El plan no existe." : "No se pudo cargar el plan.") : undefined}
       />
     );

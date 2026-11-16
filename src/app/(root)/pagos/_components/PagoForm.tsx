@@ -3,6 +3,7 @@
 import { LabelConAyuda } from "@/components/Forms/LabelConAyuda";
 import { ABMLayout } from "@/components/Layouts/ABMLayout";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FormSkeleton } from "@/components/Layouts/Skeletons";
 import { AlumnoSelect } from "@/components/Selects/AlumnoSelect";
 import { PlanSelect } from "@/components/Selects/PlanSelect";
 import { Routes } from "@/config/routes";
@@ -84,6 +85,7 @@ export function PagoForm({ id, alumnoId }: { id?: number; alumnoId?: number }) {
         title={titulo}
         icon={IconCash}
         loading={query.isLoading}
+        skeleton={<FormSkeleton campos={[{ base: 12, sm: 8 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }]} />}
         error={query.isError ? (noExiste ? "El pago no existe." : "No se pudo cargar el pago.") : undefined}
       />
     );

@@ -1,17 +1,19 @@
 'use client';
 
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FichaSkeleton } from "@/components/Layouts/Skeletons";
 import { FichaCampo } from "@/components/Layouts/FichaCampo";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { formatFecha, formatMonto } from "@/lib/formato";
 import { puedeGestionarPagos } from "@/lib/permisos";
+import { buscarEnListas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { PagoService } from "@/services/PagoService";
-import { medioPagoLabel } from "@/types/Pago";
+import { medioPagoLabel, type PagoRowDTO } from "@/types/Pago";
 import { Alert, Anchor, Badge, Button, Card, SimpleGrid, Stack, Text } from "@mantine/core";
 import { IconBan, IconCash, IconPencil } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useState } from "react";
@@ -22,9 +24,12 @@ export function PagoVer({ id }: { id: number }) {
   const gestiona = puedeGestionarPagos(session?.user?.rol);
   const [anulando, setAnulando] = useState(false);
 
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKeys.pagos.detail(id),
     queryFn: () => PagoService.GetById(id),
+    // Se muestra enseguida lo que trajo la grilla; la ficha se actualiza cuando llega.
+    placeholderData: () => buscarEnListas<PagoRowDTO>(queryClient, queryKeys.pagos.all(), id),
   });
 
   if (!query.data) {
@@ -34,6 +39,8 @@ export function PagoVer({ id }: { id: number }) {
         title="Pago"
         icon={IconCash}
         loading={query.isLoading}
+        skeleton={<FichaSkeleton campos={8} />}
+        skeletonTitle
         error={query.isError ? (noExiste ? "El pago no existe." : "No se pudo cargar el pago.") : undefined}
       />
     );

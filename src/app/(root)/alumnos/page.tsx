@@ -46,7 +46,6 @@ export default function AlumnosPage() {
       description="Altas, bajas y fichas de los alumnos del gimnasio."
       icon={IconUsers}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar los alumnos." : undefined}
       buttons={
         <Button component={Link} href={Routes.AlumnosNuevo} leftSection={<IconPlus size={16} />}>
@@ -54,7 +53,7 @@ export default function AlumnosPage() {
         </Button>
       }
     >
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={6}
         filters={
           <Group align="end">
             <TextInput

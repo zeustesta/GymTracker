@@ -2,6 +2,7 @@
 
 import { ABMLayout } from "@/components/Layouts/ABMLayout";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FormSkeleton } from "@/components/Layouts/Skeletons";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { notifyError, notifySuccess } from "@/lib/notify";
@@ -54,6 +55,7 @@ export function UsuarioForm({ id }: { id?: string }) {
         title="Modificar usuario"
         icon={IconUserShield}
         loading={query.isLoading}
+        skeleton={<FormSkeleton campos={[{ base: 12, sm: 6 }, { base: 12, sm: 6 }, { base: 12, sm: 6 }, { base: 12, sm: 6 }]} />}
         error={query.isError ? (noExiste ? "El usuario no existe." : "No se pudo cargar el usuario.") : undefined}
       />
     );

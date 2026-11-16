@@ -2,6 +2,7 @@
 
 import { ABMLayout } from "@/components/Layouts/ABMLayout";
 import { BaseLayout } from "@/components/Layouts/BaseLayout";
+import { FormSkeleton } from "@/components/Layouts/Skeletons";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { notifyError, notifySuccess } from "@/lib/notify";
@@ -51,6 +52,7 @@ export function PlanForm({ id }: { id?: number }) {
         title="Modificar Plan"
         icon={IconListDetails}
         loading={query.isLoading}
+        skeleton={<FormSkeleton campos={[{ base: 12, sm: 4 }, { base: 12, sm: 4 }, { base: 12, sm: 4 }]} />}
         error={query.isError ? (noExiste ? "El plan no existe." : "No se pudo cargar el plan.") : undefined}
       />
     );

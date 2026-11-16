@@ -45,7 +45,6 @@ export default function RutinasPage() {
       description="Planes de entrenamiento de cada alumno."
       icon={IconClipboardList}
       withBack={false}
-      loading={query.isLoading}
       error={query.isError && !query.data ? "No se pudieron cargar las rutinas." : undefined}
       buttons={
         <Button component={Link} href={Routes.RutinasNueva} leftSection={<IconPlus size={16} />}>
@@ -53,7 +52,7 @@ export default function RutinasPage() {
         </Button>
       }
     >
-      <TableCard
+      <TableCard loading={query.isLoading} columnas={5}
         filters={
           <Group align="end">
             <TextInput
