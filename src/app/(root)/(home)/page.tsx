@@ -34,7 +34,7 @@ export default function HomePage() {
   return (
     <BaseLayout
       eyebrow="Panel general"
-      title="¡Buen día, equipo!"
+      title="Resumen de alumnos y pagos"
       description="Alumnos, pagos y vencimientos de cuotas del gimnasio."
       withBack={false}
       error={vencimientos.isError || resumenMes.isError ? "No se pudieron cargar los datos del panel." : undefined}

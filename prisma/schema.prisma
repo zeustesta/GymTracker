@@ -20,8 +20,9 @@ model Alumno {
   createdOn     DateTime @default(now()) @map("created_on") @db.Timestamptz
   updatedOn     DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
 
-  planes AlumnoPlan[]
-  pagos  Pago[]
+  planes  AlumnoPlan[]
+  pagos   Pago[]
+  rutinas Rutina[]
 
   @@map("alumnos")
 }
@@ -107,8 +108,89 @@ model Ejercicio {
   createdOn     DateTime @default(now()) @map("created_on") @db.Timestamptz
   updatedOn     DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
 
+  /// Con rutinas que lo usan no se puede borrar (FK sin cascade): se desactiva.
+  rutinas RutinaEjercicio[]
+
   @@index([grupoMuscular])
   @@map("ejercicios")
+}
+
+// ---------------------------------------------------------------------------
+// Rutinas: Rutina -> Semanas -> Dias -> Ejercicios (agrupados por bloque).
+// Ver los DTOs en src/types/Rutina.ts. La cantidad de semanas y la numeracion de
+// las superseries (A1, A2...) no se guardan: se calculan.
+// ---------------------------------------------------------------------------
+
+model Rutina {
+  id          Int      @id @default(autoincrement())
+  nombre      String
+  alumnoId    Int      @map("alumno_id")
+  objetivo    String?
+  fechaInicio DateTime @map("fecha_inicio") @db.Date
+  createdOn   DateTime @default(now()) @map("created_on") @db.Timestamptz
+  updatedOn   DateTime @default(now()) @updatedAt @map("updated_on") @db.Timestamptz
+
+  alumno  Alumno         @relation(fields: [alumnoId], references: [id])
+  semanas RutinaSemana[]
+
+  @@index([alumnoId])
+  @@map("rutinas")
+}
+
+/// Se guardan todas las semanas, aunque esten vacias (cuentan para la duracion de la rutina).
+model RutinaSemana {
+  id       Int @id @default(autoincrement())
+  rutinaId Int @map("rutina_id")
+  /// 1, 2, 3...
+  numero   Int
+
+  rutina Rutina      @relation(fields: [rutinaId], references: [id], onDelete: Cascade)
+  dias   RutinaDia[]
+
+  @@unique([rutinaId, numero])
+  @@map("rutina_semanas")
+}
+
+/// Solo se guardan los dias con ejercicios o notas; la API completa los demas al devolver la rutina.
+model RutinaDia {
+  id       Int     @id @default(autoincrement())
+  semanaId Int     @map("semana_id")
+  /// Ver DIAS_SEMANA en src/types/Rutina.ts.
+  dia      String
+  notas    String?
+
+  semana     RutinaSemana      @relation(fields: [semanaId], references: [id], onDelete: Cascade)
+  ejercicios RutinaEjercicio[]
+
+  @@unique([semanaId, dia])
+  @@map("rutina_dias")
+}
+
+model RutinaEjercicio {
+  id              Int     @id @default(autoincrement())
+  diaId           Int     @map("dia_id")
+  /// Ver BLOQUES_RUTINA en src/types/Rutina.ts.
+  bloque          String
+  /// Posicion dentro del bloque, desde 1.
+  orden           Int
+  ejercicioId     Int     @map("ejercicio_id")
+  series          Int?
+  /// Texto libre: "15", "15 x pierna".
+  repeticiones    String
+  /// Texto libre: "5 kg", "3 lds", "banda media".
+  carga           String
+  /// Descanso, tempo, variante...
+  notas           String?
+  videoUrl        String? @map("video_url")
+  /// Superserie: se hace seguido del anterior del bloque, sin descanso.
+  unidoAlAnterior Boolean @default(false) @map("unido_al_anterior")
+
+  dia       RutinaDia @relation(fields: [diaId], references: [id], onDelete: Cascade)
+  ejercicio Ejercicio @relation(fields: [ejercicioId], references: [id])
+
+  @@unique([diaId, bloque, orden])
+  @@index([ejercicioId])
+  @@map("rutina_ejercicios")
 }
 
 // ---------------------------------------------------------------------------

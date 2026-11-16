@@ -50,7 +50,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
     },
     {
       notFound: NO_EXISTE,
-      // Hoy nada referencia a un ejercicio; queda listo para cuando existan rutinas.
+      // Los ejercicios usados en rutinas no se pueden borrar (FK sin cascade).
       fk: { message: "No se puede eliminar: el ejercicio está en uso. Podés desactivarlo.", status: 409 }
     }
   );

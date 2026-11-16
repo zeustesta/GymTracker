@@ -18,7 +18,10 @@ export default function Providers({ children, session }: { children: ReactNode; 
     <QueryClientProvider client={queryClient}>
       <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
         <DatesProvider settings={{locale: 'es', firstDayOfWeek: 1}}>
-          <SessionProvider session={session}>{children}</SessionProvider>
+          {/* Sin refetchOnWindowFocus: next-auth consultaba /api/auth/session cada vez que se
+              volvia a la pestaña. La API valida la sesion en cada pedido (proxy.ts y withHandler),
+              asi que una sesion vencida igual se corta en la proxima accion. */}
+          <SessionProvider session={session} refetchOnWindowFocus={false}>{children}</SessionProvider>
         </DatesProvider>
         <Notifications position="bottom-right" />
       </MantineProvider>

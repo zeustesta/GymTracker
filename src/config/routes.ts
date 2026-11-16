@@ -22,6 +22,11 @@ export const Routes = {
   EjercicioVer: (id: number) => `/ejercicios/${id}`,
   EjercicioEditar: (id: number) => `/ejercicios/${id}/editar`,
 
+  Rutinas: "/rutinas",
+  RutinasNueva: "/rutinas/nueva",
+  RutinaVer: (id: number) => `/rutinas/${id}`,
+  RutinaEditar: (id: number) => `/rutinas/${id}/editar`,
+
   Pagos: "/pagos",
   /** Alta de pago; con `alumnoId` abre con el alumno ya elegido. */
   PagosNuevo: (alumnoId?: number) => (alumnoId ? `/pagos/nuevo?alumnoId=${alumnoId}` : "/pagos/nuevo"),
