@@ -10,7 +10,7 @@ import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { formatFecha } from "@/lib/formato";
 import { notifyError, notifySuccess } from "@/lib/notify";
-import { puedeGestionarPagos } from "@/lib/permisos";
+import { puedeAnularPagos, puedeGestionarPagos } from "@/lib/permisos";
 import { marcarDesactualizadas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { FORMATO_INVALIDO, REQUERIDO } from "@/lib/validationMessages";
@@ -105,6 +105,9 @@ function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormVal
   const router = useRouter();
   const navegacion = useNavegacion();
   const esEdicion = pago !== undefined;
+  // Quien no puede anular (el Profesor) tiene que pedirselo a un administrador.
+  const { data: session } = useSession();
+  const anular = puedeAnularPagos(session?.user?.rol) ? 'anulalo' : 'pedile a un administrador que lo anule';
   // Cambiar la fecha recalcula el periodo: solo en el ultimo pago vigente del alumno.
   const fechaEditable = !esEdicion || pago.esUltimo;
 
@@ -222,7 +225,7 @@ function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormVal
             label={
               <LabelConAyuda
                 label="Alumno"
-                ayuda={esEdicion ? "No se puede cambiar: si el pago es de otro alumno, anulalo y cargalo de nuevo" : undefined}
+                ayuda={esEdicion ? `No se puede cambiar: si el pago es de otro alumno, ${anular} y cargalo de nuevo` : undefined}
               />
             }
             placeholder="Buscá por nombre, apellido o documento"
@@ -258,7 +261,7 @@ function PagoFormEditor({ pago, initial }: { pago?: PagoRowDTO; initial: FormVal
             label={
               <LabelConAyuda
                 label="Plan"
-                ayuda={esEdicion ? "No se puede cambiar: si corresponde otro plan, anulá el pago y cargalo de nuevo" : "Se completa con el plan del alumno"}
+                ayuda={esEdicion ? `No se puede cambiar: si corresponde otro plan, ${anular} y cargalo de nuevo` : "Se completa con el plan del alumno"}
               />
             }
             placeholder="Elegí un plan"

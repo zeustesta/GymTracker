@@ -1,6 +1,6 @@
 import { ApiError, leerId, requireRol, withHandler } from "@/lib/authz";
 import { PAGO_NO_EXISTE, pagoRowInclude, pagoToDto, ultimoPagoVigente } from "@/lib/pago";
-import { ROLES_GESTION_PAGOS } from "@/lib/permisos";
+import { ROLES_ANULACION_PAGOS } from "@/lib/permisos";
 import { prisma } from "@/lib/prismaClient";
 import { REQUERIDO } from "@/lib/validationMessages";
 import { NextRequest, NextResponse } from "next/server";
@@ -14,11 +14,11 @@ const MOTIVO_MAXIMO = 500;
  * Vencimientos e ingresos ignoran los anulados, asi que el alumno vuelve solo al
  * estado de su pago anterior y el monto deja de sumar. Solo se anula el ultimo
  * pago vigente del alumno (para no dejar huecos en los periodos) y no se puede
- * deshacer.
+ * deshacer. Solo el Administrador: los profesores no pueden anular.
  */
 export async function POST(req: NextRequest, { params }: Params) {
   return withHandler(async (session) => {
-    requireRol(session, ROLES_GESTION_PAGOS);
+    requireRol(session, ROLES_ANULACION_PAGOS);
 
     const id = await leerId(params, PAGO_NO_EXISTE);
     const body = await req.json().catch(() => null);
