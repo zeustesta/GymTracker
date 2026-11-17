@@ -1,108 +1,97 @@
 # GymTracker
 
-Aplicación web para gestionar los socios de un gimnasio y controlar los vencimientos mensuales de sus cuotas. Permite ver de un vistazo quién está al día, quién vence pronto y quién tiene la cuota vencida, y registrar los pagos a medida que llegan.
+Aplicación web para gestionar un gimnasio: alumnos, planes, cobro de cuotas y vencimientos, catálogo de ejercicios y rutinas de entrenamiento. Muestra de un vistazo quién está al día, quién vence pronto y quién tiene la cuota vencida.
 
 ## Funcionalidades
 
-### Actuales
+| Módulo | Qué permite |
+| --- | --- |
+| **Inicio** | Resumen: alumnos activos, cuotas pendientes, vencimientos de la semana e ingresos del mes. |
+| **Vencimientos** | Estado de la cuota de cada alumno activo (vencida, por vencer, al día, sin pagos) y registro rápido del pago. |
+| **Pagos** | Alta y modificación de pagos con el período que cubren. Anulación (solo administradores). |
+| **Alumnos** | Altas, bajas y fichas, con el plan asignado y su historial. |
+| **Planes** | Planes del gimnasio con historial de precios por fecha de vigencia. |
+| **Ejercicios** | Catálogo de ejercicios (precargado en español), por grupo muscular y equipamiento. |
+| **Rutinas** | Rutinas por alumno: semanas, días, bloques (Activación, Tracción, Empuje) y superseries. Exportación a PDF. |
+| **Usuarios** | Quién puede ingresar y con qué rol (solo administradores). |
+| **Logs de errores** | Errores inesperados de la API y del navegador (solo el administrador global). |
 
-- Proyecto base en Next.js (App Router) con TypeScript y React Compiler.
-- Mantine configurado como librería de UI (estilos, `ColorSchemeScript`, PostCSS preset).
-- TanStack Query configurado con su `QueryClientProvider` y devtools (`src/app/providers.tsx`).
+El acceso es con Google y solo para usuarios dados de alta. Los permisos de cada rol están en [docs/roles-y-permisos.md](docs/roles-y-permisos.md).
 
-### Planeadas
+## Documentación
 
-- **Socios**: alta, baja y modificación (nombre, DNI, contacto, plan asignado, estado).
-- **Planes**: ABM de planes de cuota (nombre, precio, duración).
-- **Pagos**: registro de pagos por socio, que extiende la fecha de vencimiento.
-- **Vencimientos**: pantalla con los socios vencidos y por vencer, con filtros y tablas (`mantine-datatable`).
-- **Login con Google**: acceso restringido a una lista de emails permitidos.
+| Documento | Contenido |
+| --- | --- |
+| [docs/arquitectura.md](docs/arquitectura.md) | Estructura del proyecto, cómo viaja una petición y convenciones del código. |
+| [docs/roles-y-permisos.md](docs/roles-y-permisos.md) | Roles, qué puede hacer cada uno y dónde se valida. |
+| [docs/reglas-de-negocio.md](docs/reglas-de-negocio.md) | Pagos, períodos, vencimientos, precios, anulaciones y rutinas. |
+| [docs/desarrollo.md](docs/desarrollo.md) | Flujo de trabajo: ramas, migraciones, verificación y cómo mantener la documentación. |
 
 ## Stack
 
 | Área | Tecnología |
 | --- | --- |
 | Framework | Next.js 16 (App Router, `src/`, React Compiler) |
-| UI | React 19, Mantine 9, mantine-datatable |
+| UI | React 19, Mantine 9, mantine-datatable, Tabler Icons |
 | Datos en el cliente | TanStack Query 5 |
 | Fechas | dayjs, `@mantine/dates` |
-| Autenticación | Auth.js v5 (proveedor Google) |
+| PDF | `@react-pdf/renderer` |
+| Autenticación | Auth.js v5 (Google, sesión JWT) |
 | Base de datos | Prisma 7 + Neon (PostgreSQL) |
 | Deploy | Vercel |
 
-> mantine-datatable, Auth.js y Prisma todavía no están instalados; se suman en las próximas etapas del roadmap.
-
 ## Requisitos
 
-- Node.js **20.9 o superior**
-- npm
+- Node.js **20.9 o superior** y npm
 - Una base de datos PostgreSQL (recomendado: [Neon](https://neon.tech))
-- Credenciales OAuth de Google (para el login)
+- Credenciales OAuth de Google
 
 ## Instalación y ejecución local
 
 ```bash
 git clone https://github.com/zeustesta/GymTracker.git
 cd GymTracker
-npm install
+npm install                  # también genera el cliente de Prisma
 cp .env.example .env.local   # completar con valores reales
+npm run db:migrate           # aplica las migraciones
+npm run db:seed              # crea el administrador inicial y carga los ejercicios
 npm run dev
 ```
 
-La app queda disponible en [http://localhost:3000](http://localhost:3000).
+La app queda disponible en [http://localhost:3000](http://localhost:3000). Entrá con la cuenta de Google de `ADMIN_EMAIL` y, desde **Usuarios**, da de alta a los demás.
 
 ## Variables de entorno
 
-Copiá `.env.example` a `.env.local` y completá los valores. **Nunca commitees archivos `.env` con secretos** (ya están ignorados en `.gitignore`).
+Copiá `.env.example` a `.env.local` y completá los valores. **Nunca commitees archivos `.env` con secretos** (están ignorados en `.gitignore`).
 
 | Variable | Descripción |
 | --- | --- |
-| `DATABASE_URL` | Cadena de conexión a PostgreSQL (Neon). |
+| `DATABASE_URL` | Conexión a PostgreSQL **con** pooler (`-pooler` en el host). La usa la app. |
+| `DIRECT_URL` | La misma conexión **sin** pooler. La usa Prisma para migraciones, seed y Studio. |
 | `AUTH_SECRET` | Secreto de Auth.js. Se genera con `npx auth secret`. |
 | `AUTH_GOOGLE_ID` | Client ID de OAuth de Google. |
 | `AUTH_GOOGLE_SECRET` | Client secret de OAuth de Google. |
-| `AUTH_ALLOWED_EMAILS` | Emails autorizados a ingresar, separados por coma. |
+| `ADMIN_EMAIL` | Administrador global: el seed lo da de alta, tiene todos los permisos y es el único que ve los logs. Se lee también en ejecución. |
 
 ## Scripts
 
 | Comando | Descripción |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo. |
-| `npm run build` | Build de producción. |
+| `npm run build` | Aplica migraciones, corre el seed y hace el build de producción (es lo que corre Vercel). |
 | `npm run start` | Sirve el build de producción. |
 | `npm run lint` | Corre ESLint. |
-
-## Estructura de carpetas
-
-```
-.
-├── public/               # Archivos estáticos
-├── src/
-│   └── app/              # Rutas (App Router)
-│       ├── layout.tsx    # Layout raíz con Mantine
-│       ├── providers.tsx # Providers de Mantine y TanStack Query
-│       └── page.tsx      # Página de inicio
-├── .env.example          # Plantilla de variables de entorno
-├── next.config.ts
-└── postcss.config.mjs    # PostCSS para Mantine
-```
-
-A medida que avance el proyecto se suman `prisma/` (schema y migraciones) y `src/app/api/auth/` (Auth.js).
-
-## Roadmap
-
-1. Modelo de datos `Socio` / `Plan` / `Pago` con Prisma y conexión a Neon.
-2. ABM de socios y de planes.
-3. Registro de pagos.
-4. Pantalla de vencimientos.
-5. Login con Google restringido a emails permitidos.
-6. Deploy en Vercel.
+| `npm run db:migrate` | Aplica las migraciones pendientes. |
+| `npm run db:migrate:dev` | Crea una migración nueva a partir de cambios en `prisma/schema.prisma`. |
+| `npm run db:seed` | Seed idempotente: administrador inicial y catálogo de ejercicios. |
+| `npm run db:studio` | Abre Prisma Studio. |
+| `npm run usuarios -- <acción>` | Respaldo de consola para gestionar usuarios: `listar`, `agregar <email> "Nombre" [--admin]`, `desactivar <email>`, `activar <email>`. |
 
 ## Deploy
 
 El deploy se hace en [Vercel](https://vercel.com):
 
 1. Importar el repositorio de GitHub en Vercel.
-2. Cargar las variables de entorno de la tabla anterior en el proyecto de Vercel.
+2. Cargar todas las variables de entorno de la tabla anterior. `ADMIN_EMAIL` tiene que estar disponible en ejecución, no solo en el build.
 3. En Google Cloud Console, agregar `https://<tu-dominio>/api/auth/callback/google` como URI de redirección autorizada.
-4. Cada push a `main` dispara un deploy de producción.
+4. Cada push a `main` dispara un deploy de producción. El build aplica las migraciones y corre el seed antes de compilar.
