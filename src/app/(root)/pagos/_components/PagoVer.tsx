@@ -6,7 +6,7 @@ import { FichaCampo } from "@/components/Layouts/FichaCampo";
 import { Routes } from "@/config/routes";
 import { HttpError } from "@/lib/apiFetch";
 import { formatFecha, formatMonto } from "@/lib/formato";
-import { puedeGestionarPagos } from "@/lib/permisos";
+import { puedeAnularPagos, puedeGestionarPagos } from "@/lib/permisos";
 import { buscarEnListas } from "@/lib/queryCache";
 import { queryKeys } from "@/lib/queryKeys";
 import { PagoService } from "@/services/PagoService";
@@ -22,6 +22,7 @@ import { AnularPagoModal } from "./AnularPagoModal";
 export function PagoVer({ id }: { id: number }) {
   const { data: session } = useSession();
   const gestiona = puedeGestionarPagos(session?.user?.rol);
+  const anula = puedeAnularPagos(session?.user?.rol);
   const [anulando, setAnulando] = useState(false);
 
   const queryClient = useQueryClient();
@@ -53,14 +54,14 @@ export function PagoVer({ id }: { id: number }) {
       title={`Pago del ${formatFecha(pago.fechaPago)}`}
       icon={IconCash}
       buttons={
-        gestiona ? (
+        gestiona || anula ? (
           <>
-            {pago.esUltimo ? (
+            {anula && pago.esUltimo ? (
               <Button variant="light" color="red" leftSection={<IconBan size={16} />} onClick={() => setAnulando(true)}>
                 Anular
               </Button>
             ) : null}
-            {!pago.anulado ? (
+            {gestiona && !pago.anulado ? (
               <Button component={Link} href={Routes.PagoEditar(pago.id)} leftSection={<IconPencil size={16} />}>
                 Modificar
               </Button>
@@ -69,7 +70,7 @@ export function PagoVer({ id }: { id: number }) {
         ) : undefined
       }
     >
-      <AnularPagoModal pago={anulando ? pago : null} onClose={() => setAnulando(false)} />
+      {anula ? <AnularPagoModal pago={anulando ? pago : null} onClose={() => setAnulando(false)} /> : null}
 
       <Card>
         <Stack>
