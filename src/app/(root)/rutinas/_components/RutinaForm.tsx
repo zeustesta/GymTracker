@@ -20,6 +20,7 @@ import { useMutacionUnica } from "@/lib/useMutacionUnica";
 import { useNavegacion } from "@/lib/useNavegacion";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BotonAccion } from "./BotonAccion";
 import { RutinaSemanaPanel } from "./RutinaSemanaPanel";
 import { useExportarRutinaPdf } from "./useExportarRutinaPdf";
 import { aFormValues, aRequest, contarEjerciciosSemana, copiarSemana, nuevaSemana, validarRutina, valoresIniciales, type RutinaFormValues } from "./rutinaFormValues";
@@ -143,15 +144,9 @@ function RutinaFormEditor({ id, initial }: { id?: number; initial: RutinaFormVal
         icon={IconClipboardList}
         buttons={
           <>
-            <Button variant="default" leftSection={<IconX size={16} />} type="button" onClick={navegacion.back}>
-              Cancelar
-            </Button>
-            <Button variant="default" leftSection={<IconFileExport size={16} />} type="button" onClick={exportar} loading={exportando}>
-              Exportar
-            </Button>
-            <Button leftSection={<IconDeviceFloppy size={16} />} type="submit" loading={mutation.isPending || mutation.isSuccess}>
-              Guardar
-            </Button>
+            <BotonAccion label="Cancelar" icon={IconX} variant="default" onClick={navegacion.back} />
+            <BotonAccion label="Exportar" icon={IconFileExport} variant="default" onClick={exportar} loading={exportando} />
+            <BotonAccion label="Guardar" icon={IconDeviceFloppy} type="submit" loading={mutation.isPending || mutation.isSuccess} />
           </>
         }
       >

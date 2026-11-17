@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
+import { ActionIcon, AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Avatar, Box, Burger, CloseButton, Divider, Group, ScrollArea, Text, Tooltip, useComputedColorScheme, useMantineColorScheme } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { IconBarbell, IconBug, IconCalendarDue, IconCash, IconClipboardList, IconHome, IconListDetails, IconLogout, IconMoon, IconSun, IconUserShield, IconUsers, type Icon } from "@tabler/icons-react";
 import dayjs from "dayjs";
@@ -124,12 +124,13 @@ export default function AppShellLayout({ children } : { children: ReactNode }) {
               <Avatar size={36} src={session?.user?.image ?? null} classNames={{ placeholder: classes.userAvatar }}>
                 {iniciales(nombreUsuario)}
               </Avatar>
-              <div style={{ minWidth: 0 }}>
-                <Text size="sm" fw={700} c="var(--app-text)" truncate maw={180} visibleFrom="sm">{nombreUsuario}</Text>
-                <Text size="xs" c="var(--app-text-subtle)" visibleFrom="sm">{rolUsuario}</Text>
-              </div>
+              {/* En el telefono no van el nombre ni el separador: el avatar queda junto a "Cerrar sesión". */}
+              <Box miw={0} visibleFrom="sm">
+                <Text size="sm" fw={700} c="var(--app-text)" truncate maw={180}>{nombreUsuario}</Text>
+                <Text size="xs" c="var(--app-text-subtle)">{rolUsuario}</Text>
+              </Box>
             </Group>
-            <Divider orientation="vertical" my={18} />
+            <Divider orientation="vertical" my={18} visibleFrom="sm" />
             <Tooltip label="Cerrar sesión" withArrow>
               <ActionIcon
                 variant="subtle"
