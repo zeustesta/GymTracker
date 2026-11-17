@@ -1,10 +1,11 @@
 'use client';
 
-import { DIAS_SEMANA } from "@/types/Rutina";
-import { AccordionControl, AccordionItem, AccordionPanel, Badge, Button, Group, Stack, Tabs, TabsList, TabsPanel, TabsTab, Text, Textarea } from "@mantine/core";
+import { AccordionControl, AccordionItem, AccordionPanel, Badge, Box, Button, Group, Stack, Tabs, TabsList, TabsPanel, TabsTab, Text, Textarea } from "@mantine/core";
 import type { UseFormReturnType } from "@mantine/form";
 import { IconCopy, IconTrash } from "@tabler/icons-react";
+import { NombreDia, solapasDiasClassNames } from "./DiasSolapas";
 import { RutinaBloqueEditor } from "./RutinaBloqueEditor";
+import classes from "./RutinaSemanaPanel.module.css";
 import { contarEjerciciosDia, contarEjerciciosSemana, type RutinaFormValues, type SemanaFormValues } from "./rutinaFormValues";
 
 interface RutinaSemanaPanelProps {
@@ -31,10 +32,11 @@ export function RutinaSemanaPanel({ form, semana, indice, totalSemanas, onCopiar
 
       <AccordionPanel>
         <Stack>
-          <Group justify="flex-end" gap="xs">
+          <div className={classes.acciones}>
             {indice > 0 ? (
               <Button size="xs" variant="default" leftSection={<IconCopy size={14} />} onClick={onCopiarAnterior}>
-                Copiar semana anterior
+                <Box component="span" visibleFrom="sm">Copiar semana anterior</Box>
+                <Box component="span" hiddenFrom="sm">Copiar anterior</Box>
               </Button>
             ) : null}
             {totalSemanas > 1 ? (
@@ -42,9 +44,13 @@ export function RutinaSemanaPanel({ form, semana, indice, totalSemanas, onCopiar
                 Eliminar semana
               </Button>
             ) : null}
-          </Group>
+          </div>
 
-          <Tabs defaultValue={semana.dias[0]?.dia} variant="outline">
+          <Tabs
+            defaultValue={semana.dias[0]?.dia}
+            variant="outline"
+            classNames={solapasDiasClassNames}
+          >
             <TabsList>
               {semana.dias.map((dia) => {
                 const cantidadDia = contarEjerciciosDia(dia);
@@ -54,7 +60,7 @@ export function RutinaSemanaPanel({ form, semana, indice, totalSemanas, onCopiar
                     value={dia.dia}
                     rightSection={cantidadDia > 0 ? <Badge size="xs" circle>{cantidadDia}</Badge> : null}
                   >
-                    {DIAS_SEMANA.find((d) => d.value === dia.dia)?.label ?? dia.dia}
+                    <NombreDia dia={dia.dia} />
                   </TabsTab>
                 );
               })}

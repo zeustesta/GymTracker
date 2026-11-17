@@ -12,7 +12,6 @@ import { RutinaService } from "@/services/RutinaService";
 import {
   BLOQUES_RUTINA,
   COLOR_BLOQUE,
-  DIAS_SEMANA,
   type RutinaBloqueDTO,
   type RutinaDiaDTO,
   type RutinaRowDTO,
@@ -28,6 +27,7 @@ import {
   Box,
   Button,
   Card,
+  Collapse,
   Group,
   Paper,
   SimpleGrid,
@@ -39,12 +39,15 @@ import {
   TabsTab,
   Text,
   ThemeIcon,
+  UnstyledButton,
 } from "@mantine/core";
-import { IconClipboardList, IconFileExport, IconPencil, IconPlayerPlay, IconTrash } from "@tabler/icons-react";
+import { IconChevronDown, IconClipboardList, IconFileExport, IconPencil, IconPlayerPlay, IconTrash } from "@tabler/icons-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "@/components/Navegacion/Link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BotonAccion } from "./BotonAccion";
+import { NombreDia, solapasDiasClassNames } from "./DiasSolapas";
 import { EliminarRutinaModal } from "./EliminarRutinaModal";
 import { etiquetarSuperseries } from "./rutinaFormValues";
 import { useExportarRutinaPdf } from "./useExportarRutinaPdf";
@@ -90,21 +93,16 @@ export function RutinaVer({ id }: { id: number }) {
       icon={IconClipboardList}
       buttons={
         <>
-          <Button variant="light" color="red" leftSection={<IconTrash size={16} />} onClick={() => setEliminando(true)}>
-            Eliminar
-          </Button>
-          <Button
+          <BotonAccion label="Eliminar" icon={IconTrash} variant="light" color="red" onClick={() => setEliminando(true)} />
+          <BotonAccion
+            label="Exportar"
+            icon={IconFileExport}
             variant="default"
-            leftSection={<IconFileExport size={16} />}
             loading={exportando}
             disabled={!rutina}
             onClick={() => rutina && exportar({ ...rutina, alumno: `${rutina.alumnoApellido}, ${rutina.alumnoNombre}` })}
-          >
-            Exportar
-          </Button>
-          <Button component={Link} href={Routes.RutinaEditar(fila.id)} leftSection={<IconPencil size={16} />}>
-            Modificar
-          </Button>
+          />
+          <BotonAccion label="Modificar" icon={IconPencil} href={Routes.RutinaEditar(fila.id)} />
         </>
       }
     >
@@ -166,7 +164,7 @@ function SemanasVista({ semanas }: { semanas: RutinaSemanaDTO[] }) {
             </AccordionControl>
 
             <AccordionPanel>
-              <Tabs defaultValue={primerDia?.dia} variant="outline">
+              <Tabs defaultValue={primerDia?.dia} variant="outline" classNames={solapasDiasClassNames}>
                 <TabsList>
                   {semana.dias.map((dia) => {
                     const cantidadDia = contarDia(dia);
@@ -176,7 +174,7 @@ function SemanasVista({ semanas }: { semanas: RutinaSemanaDTO[] }) {
                         value={dia.dia}
                         rightSection={cantidadDia > 0 ? <Badge size="xs" circle>{cantidadDia}</Badge> : null}
                       >
-                        {DIAS_SEMANA.find((d) => d.value === dia.dia)?.label ?? dia.dia}
+                        <NombreDia dia={dia.dia} />
                       </TabsTab>
                     );
                   })}
@@ -218,69 +216,92 @@ function BloqueVista({ bloque, numero }: { bloque: RutinaBloqueDTO; numero: numb
   const config = BLOQUES_RUTINA.find((b) => b.value === bloque.bloque);
   const color = COLOR_BLOQUE[bloque.bloque];
   const etiquetas = etiquetarSuperseries(bloque.ejercicios);
+  // Arranca desplegado; el encabezado entero lo contrae o despliega.
+  const [abierto, setAbierto] = useState(true);
 
   return (
     <Paper withBorder radius="md" style={{ overflow: 'hidden', borderColor: 'var(--app-border)' }}>
-      <Group gap="sm" wrap="nowrap" px="md" py="sm" style={{ backgroundColor: 'var(--app-table-header-bg)', borderBottom: BORDE }}>
-        <ThemeIcon variant="light" color={color} radius="md" size={36}>
-          <Text size="sm" fw={800}>{numero}</Text>
-        </ThemeIcon>
-        <div>
-          <Text size="sm" fw={700} c="var(--app-text-strong)">{config?.label ?? bloque.bloque}</Text>
-          {config?.detalle ? <Text size="xs" c="var(--app-text-muted)">{config.detalle}</Text> : null}
-        </div>
-      </Group>
-
-      {bloque.ejercicios.map((ejercicio, indice) => {
-        const etiqueta = etiquetas[indice];
-        const dosis = [
-          ejercicio.series !== null ? `${ejercicio.series} series` : null,
-          ejercicio.repeticiones ? `${ejercicio.repeticiones} reps` : null,
-          ejercicio.carga ? `Carga: ${ejercicio.carga}` : null,
-        ].filter(Boolean).join(' · ');
-
-        return (
-          <Box
-            key={indice}
-            px="md"
-            py="sm"
-            style={{
-              borderTop: indice > 0 ? BORDE : undefined,
-              ...(etiqueta
-                ? { borderLeft: `3px solid var(--mantine-color-${color}-5)`, backgroundColor: `var(--mantine-color-${color}-light)` }
-                : {}),
-            }}
-          >
-            <Group justify="space-between" wrap="nowrap" align="flex-start">
-              <Group gap="sm" wrap="nowrap" align="flex-start" style={{ minWidth: 0 }}>
-                {etiqueta ? (
-                  <Badge color={color} variant="filled" mt={2}>{etiqueta.letra}{etiqueta.posicion}</Badge>
-                ) : (
-                  <Badge color="gray" variant="light" mt={2}>{indice + 1}</Badge>
-                )}
-                <div style={{ minWidth: 0 }}>
-                  <Text fw={600} c="var(--app-text-strong)">{ejercicio.ejercicioNombre}</Text>
-                  {dosis ? <Text size="sm" c="var(--app-text-muted)">{dosis}</Text> : null}
-                  {ejercicio.notas ? <Text size="sm" c="var(--app-text)" style={{ whiteSpace: 'pre-line' }}>{ejercicio.notas}</Text> : null}
-                </div>
+      <UnstyledButton
+        onClick={() => setAbierto((actual) => !actual)}
+        aria-expanded={abierto}
+        w="100%"
+        px="md"
+        py="sm"
+        style={{ backgroundColor: 'var(--app-table-header-bg)', borderBottom: abierto ? BORDE : undefined }}
+      >
+        <Group justify="space-between" wrap="nowrap">
+          <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+            <ThemeIcon variant="light" color={color} radius="md" size={36}>
+              <Text size="sm" fw={800}>{numero}</Text>
+            </ThemeIcon>
+            <div style={{ minWidth: 0 }}>
+              <Group gap="xs">
+                <Text size="sm" fw={700} c="var(--app-text-strong)">{config?.label ?? bloque.bloque}</Text>
+                <Badge size="sm" color="gray">{bloque.ejercicios.length}</Badge>
               </Group>
-              {ejercicio.videoUrl ? (
-                <Button
-                  component="a"
-                  href={ejercicio.videoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  size="compact-sm"
-                  variant="subtle"
-                  leftSection={<IconPlayerPlay size={14} />}
-                >
-                  Video
-                </Button>
-              ) : null}
-            </Group>
-          </Box>
-        );
-      })}
+              {config?.detalle ? <Text size="xs" c="var(--app-text-muted)">{config.detalle}</Text> : null}
+            </div>
+          </Group>
+          <IconChevronDown
+            size={18}
+            color="var(--app-text-muted)"
+            style={{ flexShrink: 0, transform: abierto ? 'rotate(180deg)' : undefined, transition: 'transform 150ms ease' }}
+          />
+        </Group>
+      </UnstyledButton>
+
+      <Collapse expanded={abierto}>
+        {bloque.ejercicios.map((ejercicio, indice) => {
+          const etiqueta = etiquetas[indice];
+          const dosis = [
+            ejercicio.series !== null ? `${ejercicio.series} series` : null,
+            ejercicio.repeticiones ? `${ejercicio.repeticiones} reps` : null,
+            ejercicio.carga ? `Carga: ${ejercicio.carga}` : null,
+          ].filter(Boolean).join(' · ');
+
+          return (
+            <Box
+              key={indice}
+              px="md"
+              py="sm"
+              style={{
+                borderTop: indice > 0 ? BORDE : undefined,
+                ...(etiqueta
+                  ? { borderLeft: `3px solid var(--mantine-color-${color}-5)`, backgroundColor: `var(--mantine-color-${color}-light)` }
+                  : {}),
+              }}
+            >
+              <Group justify="space-between" wrap="nowrap" align="flex-start">
+                <Group gap="sm" wrap="nowrap" align="flex-start" style={{ minWidth: 0 }}>
+                  {etiqueta ? (
+                    <Badge color={color} variant="filled" mt={2}>{etiqueta.letra}{etiqueta.posicion}</Badge>
+                  ) : (
+                    <Badge color="gray" variant="light" mt={2}>{indice + 1}</Badge>
+                  )}
+                  <div style={{ minWidth: 0 }}>
+                    <Text fw={600} c="var(--app-text-strong)">{ejercicio.ejercicioNombre}</Text>
+                    {dosis ? <Text size="sm" c="var(--app-text-muted)">{dosis}</Text> : null}
+                    {ejercicio.notas ? <Text size="sm" c="var(--app-text)" style={{ whiteSpace: 'pre-line' }}>{ejercicio.notas}</Text> : null}
+                  </div>
+                </Group>
+                {ejercicio.videoUrl ? (
+                  <Button
+                    component="a"
+                    href={ejercicio.videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    size="compact-sm"
+                    variant="subtle"
+                    leftSection={<IconPlayerPlay size={14} />}
+                  >
+                    Video
+                  </Button>
+                ) : null}
+              </Group>
+            </Box>
+          );
+        })}
+      </Collapse>
     </Paper>
   );
 }

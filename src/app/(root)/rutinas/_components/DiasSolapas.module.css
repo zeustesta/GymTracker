@@ -1,0 +1,18 @@
+/* Solapas de dias (editor y ficha): en el telefono, mas angostas y en una sola fila (con
+   scroll lateral si igual no entran). */
+@media (max-width: $mantine-breakpoint-sm) {
+  .lista {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .solapa {
+    flex: 1 0 auto;
+    padding-inline: 10px;
+  }
+
+  .solapaSeccion {
+    margin-inline-start: 6px;
+  }
+}
